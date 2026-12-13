@@ -6,8 +6,7 @@ Retrofit (Spring Boot :8080), Socket.IO client (Node :3001), SharedPreferences.
 
 ## Luật cờ (KHÔNG được đổi khi chưa hỏi)
 - Bàn cờ là String[][]: "wp","bk"..., ô trống "__"; hàng 0 là phía Đen.
-- Ván kết thúc khi ăn được Vua (giữ đúng luật bản web cũ).
-- Logic port từ repo NamKhanh1811/Chess-Website (chess.tsx, ChessEngine.js).
+- Ván kết thúc khi ăn được Vua.
 
 ## Quy tắc
 - Sửa engine/ thì phải chạy `./gradlew test` và giữ tất cả test xanh.
