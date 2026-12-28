@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tiếng Anh (chọn trong Cài đặt > Ngôn ngữ). Mặc định là tiếng Việt (values/). -->
 <resources>
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>

@@ -9,10 +9,6 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * Dữ liệu đăng ký. Chỉ nhận các trường người dùng được phép điền
- * (không có elo, role, id) để không ai tự đặt Elo / quyền khi đăng ký.
- */
 @Getter @Setter
 public class RegisterRequest {
 

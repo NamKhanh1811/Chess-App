@@ -10,7 +10,6 @@
         style="@style/Widget.Chessena.Toolbar"
         app:title="@string/home_play_online" />
 
-    <!-- Đang kết nối / đang tìm đối thủ -->
     <LinearLayout
         android:id="@+id/panel_waiting"
         android:layout_width="match_parent"
@@ -52,7 +51,6 @@
             android:text="@string/action_cancel" />
     </LinearLayout>
 
-    <!-- Lỗi kết nối / chưa đăng nhập -->
     <LinearLayout
         android:id="@+id/panel_error"
         android:layout_width="match_parent"
@@ -78,7 +76,6 @@
             android:layout_marginTop="24dp" />
     </LinearLayout>
 
-    <!-- Ván đấu -->
     <LinearLayout
         android:id="@+id/panel_game"
         android:layout_width="match_parent"
@@ -127,7 +124,6 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <!-- Thanh hành động khi đang chơi -->
         <LinearLayout
             android:id="@+id/actions_playing"
             android:layout_width="match_parent"
@@ -146,7 +142,6 @@
                 layout="@layout/item_action" />
         </LinearLayout>
 
-        <!-- Khi hết ván: đấu lại với đối thủ vừa rồi hoặc tìm ván mới -->
         <LinearLayout
             android:id="@+id/actions_ended"
             android:layout_width="match_parent"

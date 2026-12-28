@@ -1,6 +1,5 @@
 package com.nnk.chessena.ui.theme;
 
-/* Bảng màu tối, nút xanh lá – phong cách giống các app cờ phổ biến (trùng với res/values/colors.xml) */
 public final class AppColors {
     private AppColors() {
     }

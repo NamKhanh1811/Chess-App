@@ -1,6 +1,3 @@
-# Chạy toàn bộ server bằng một lệnh (cần Docker):
-#   cd server && docker compose up --build
-# Cần file server/.env (chép từ .env.example, điền DB_PASSWORD, JWT_SECRET, INTERNAL_API_KEY).
 services:
   mysql:
     image: mysql:8.0

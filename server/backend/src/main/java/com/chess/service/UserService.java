@@ -21,7 +21,6 @@ public class UserService {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    // -------- REGISTER --------
     public User register(RegisterRequest req) {
         String username = req.getUsername().trim();
         String email = req.getEmail().trim().toLowerCase();
@@ -33,7 +32,6 @@ public class UserService {
             throw new ApiException(HttpStatus.CONFLICT, "Email đã được đăng ký");
         }
 
-        // Elo và quyền luôn do server đặt, không lấy từ dữ liệu client gửi lên
         User user = new User();
         user.setUsername(username);
         user.setEmail(email);
@@ -46,7 +44,6 @@ public class UserService {
         return userRepository.save(user);
     }
  
-    // -------- LOGIN --------
     public Optional<User> login(String username, String rawPassword) {
         if (username == null || rawPassword == null) return Optional.empty();
 
@@ -56,7 +53,6 @@ public class UserService {
 
         User user = foundUser.get();
 
-        // verify password
         if (encoder.matches(rawPassword, user.getPassword())) {
             return Optional.of(user);
         }
@@ -64,7 +60,6 @@ public class UserService {
         return Optional.empty();
     }
 
-    // -------- ĐỔI MẬT KHẨU --------
     public void changePassword(String username, String oldPassword, String newPassword) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập đã hết hạn"));
@@ -78,7 +73,6 @@ public class UserService {
         userRepository.save(user);
     }
 
-    // -------- SỬA HỒ SƠ --------
     public User updateProfile(String username, UpdateProfileRequest req) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập đã hết hạn"));

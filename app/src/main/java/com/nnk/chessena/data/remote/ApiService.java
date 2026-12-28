@@ -9,7 +9,6 @@ import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Path;
 
-/** Các endpoint Spring Boot (cổng 8080). */
 public interface ApiService {
 
     @POST("api/auth/login")

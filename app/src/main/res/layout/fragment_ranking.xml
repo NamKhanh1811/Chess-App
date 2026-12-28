@@ -27,7 +27,6 @@
             android:textAppearance="@style/TextAppearance.Chessena.Headline" />
     </LinearLayout>
 
-    <!-- Chưa đăng nhập -->
     <LinearLayout
         android:id="@+id/panel_login"
         android:layout_width="match_parent"
@@ -51,7 +50,6 @@
             android:text="@string/action_login" />
     </LinearLayout>
 
-    <!-- Đang tải -->
     <FrameLayout
         android:id="@+id/panel_loading"
         android:layout_width="match_parent"
@@ -65,7 +63,6 @@
             android:indeterminateTint="@color/primary" />
     </FrameLayout>
 
-    <!-- Lỗi -->
     <LinearLayout
         android:id="@+id/panel_error"
         android:layout_width="match_parent"

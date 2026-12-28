@@ -24,7 +24,6 @@
                 style="@style/Widget.Chessena.SectionTitle"
                 android:text="@string/settings_board_theme" />
 
-            <!-- 4 ô xem trước theme (tạo trong SettingsActivity) -->
             <LinearLayout
                 android:id="@+id/theme_row"
                 android:layout_width="match_parent"

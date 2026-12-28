@@ -15,10 +15,6 @@ import com.nnk.chessena.ui.screens.puzzle.PuzzleActivity;
 import com.nnk.chessena.ui.screens.replay.ReplayActivity;
 import com.nnk.chessena.ui.screens.settings.SettingsActivity;
 
-/**
- * Gom việc mở các màn hình vào một chỗ (thay cho NavHost của bản Compose).
- * Các tab Trang chủ / Câu đố / Học / Xếp hạng / Hồ sơ nằm trong MainActivity.
- */
 public final class Navigator {
 
     private Navigator() {
@@ -28,14 +24,12 @@ public final class Navigator {
         openLogin(context, null);
     }
 
-    /** @param info thông báo hiện ở đầu màn đăng nhập (vd "Đăng ký thành công!") */
     public static void openLogin(Context context, String info) {
         Intent i = new Intent(context, LoginActivity.class);
         if (info != null) i.putExtra(LoginActivity.EXTRA_INFO, info);
         context.startActivity(i);
     }
 
-    /** Chơi online nếu đã đăng nhập, nếu chưa thì mở màn đăng nhập. */
     public static void openPlayOnline(Context context) {
         if (ChessenaApp.from(context).getSession().load().isLoggedIn()) {
             Intent i = new Intent(context, PlaySetupActivity.class);
@@ -58,7 +52,6 @@ public final class Navigator {
         context.startActivity(i);
     }
 
-    /** Mở lại ván offline đang chơi dở (đã lưu trong SavedGameStore). */
     public static void openSavedGame(Context context) {
         Intent i = new Intent(context, GameActivity.class);
         i.putExtra(GameConfig.EXTRA_RESUME, true);
@@ -71,7 +64,6 @@ public final class Navigator {
         context.startActivity(i);
     }
 
-    /** Xem lại một ván trong Lịch sử đấu; [me] là tên người đang xem để lật bàn đúng phía. */
     public static void openReplay(Context context, MatchItem m, String me) {
         Intent i = new Intent(context, ReplayActivity.class);
         i.putExtra(ReplayActivity.EXTRA_MOVES, m.moves);
@@ -84,7 +76,6 @@ public final class Navigator {
         context.startActivity(i);
     }
 
-    /** Vào trận trực tuyến: minutes = 3/5/10, friend = tên bạn bè (null = ghép ngẫu nhiên) */
     public static void openOnlineGame(Context context, int minutes, String friend) {
         Intent i = new Intent(context, OnlineGameActivity.class);
         i.putExtra(OnlineGameActivity.EXTRA_MINUTES, minutes);
@@ -92,7 +83,6 @@ public final class Navigator {
         context.startActivity(i);
     }
 
-    /** Xem lại + phân tích ngay một ván offline vừa chơi xong. */
     public static void openAnalysis(Context context, String uciMoves, String white, String black,
                                     String resultText, char myColor) {
         Intent i = new Intent(context, ReplayActivity.class);

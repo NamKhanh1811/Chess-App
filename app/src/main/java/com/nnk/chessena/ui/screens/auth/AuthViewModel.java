@@ -17,7 +17,6 @@ import java.util.regex.Pattern;
 
 public class AuthViewModel extends AndroidViewModel {
 
-    /** Giống quy tắc của server (RegisterRequest): 3–20 ký tự, chữ không dấu, số, _ hoặc . */
     private static final Pattern USERNAME = Pattern.compile("^[A-Za-z0-9_.]{3,20}$");
     private static final Pattern EMAIL = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
 
@@ -87,7 +86,6 @@ public class AuthViewModel extends AndroidViewModel {
         state.setValue(new AuthUiState(s.loading, null, s.success, s.info));
     }
 
-    /** Kiểm tra dữ liệu đăng ký, trả về id chuỗi thông báo lỗi hoặc null nếu hợp lệ. */
     public static Integer validate(String username, String email, String password, String confirm, String birthYear) {
         if (username.trim().length() < 3) return R.string.val_username_short;
         if (!USERNAME.matcher(username.trim()).matches())

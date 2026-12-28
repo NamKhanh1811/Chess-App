@@ -7,7 +7,6 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 
-/** Kiểm tra máy có mạng không, để báo lỗi ngay thay vì chờ hết thời gian kết nối (~75 giây). */
 public final class NetworkStatus {
     public static String offlineMessage() {
         return com.nnk.chessena.ChessenaApp.text(com.nnk.chessena.R.string.error_offline);
@@ -19,7 +18,7 @@ public final class NetworkStatus {
     public static boolean isOnline(Context context) {
         ConnectivityManager cm = (ConnectivityManager) context.getApplicationContext()
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
-        if (cm == null) return true; // không kiểm tra được thì cứ thử gọi server
+        if (cm == null) return true;
         Network network = cm.getActiveNetwork();
         if (network == null) return false;
         NetworkCapabilities caps = cm.getNetworkCapabilities(network);

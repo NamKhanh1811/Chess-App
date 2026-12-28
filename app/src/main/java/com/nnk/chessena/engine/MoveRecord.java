@@ -1,6 +1,5 @@
 package com.nnk.chessena.engine;
 
-/** Một dòng trong lịch sử nước đi: ký hiệu ("e4", "Nf3"...) và màu quân đã đi. */
 public final class MoveRecord {
     public final String notation;
     public final char color;

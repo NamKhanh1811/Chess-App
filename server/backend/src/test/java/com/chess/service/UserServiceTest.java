@@ -20,7 +20,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Đăng ký / đăng nhập / đổi mật khẩu (repository được giả lập, không cần database). */
 class UserServiceTest {
 
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
@@ -154,7 +153,7 @@ class UserServiceTest {
     void updateProfile_keepingOwnEmailIsAllowed() {
         User u = existing("123456");
         u.setEmail("me@test.com");
-        when(users.existsByEmail("me@test.com")).thenReturn(true); // chính là email của mình
+        when(users.existsByEmail("me@test.com")).thenReturn(true);
 
         service.updateProfile("tester", profile("ME@test.com", "", null));
 

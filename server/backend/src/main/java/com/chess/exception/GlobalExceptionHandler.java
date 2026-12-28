@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.Map;
 
-/** Mọi lỗi đều trả về dạng {"message": "..."} với mã HTTP đúng, thay vì trang lỗi mặc định. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

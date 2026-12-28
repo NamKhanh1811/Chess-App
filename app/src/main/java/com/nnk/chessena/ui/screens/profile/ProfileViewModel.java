@@ -22,12 +22,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Dùng chung cho Trang chủ và Hồ sơ: thông tin tài khoản (/api/user/me) + lịch sử đấu. */
 public class ProfileViewModel extends AndroidViewModel {
 
     private final ChessRepository repo;
     private final MutableLiveData<ProfileUiState> state = new MutableLiveData<>(new ProfileUiState());
-    /** Kết quả đổi mật khẩu: success + thông báo */
     private final MutableLiveData<Event<PasswordResult>> passwordResult = new MutableLiveData<>();
 
     public static final class PasswordResult {
@@ -79,7 +77,6 @@ public class ProfileViewModel extends AndroidViewModel {
         loading.error = null;
         state.setValue(loading);
 
-        // Gọi lần lượt /me rồi /history, xong cả hai mới cập nhật giao diện
         repo.me(new ChessRepository.Callback<UserDto>() {
             @Override
             public void onSuccess(UserDto me) {
@@ -120,7 +117,6 @@ public class ProfileViewModel extends AndroidViewModel {
         return passwordResult;
     }
 
-    /** Kiểm tra dữ liệu đổi mật khẩu, trả về id chuỗi thông báo lỗi hoặc null nếu hợp lệ. */
     public static Integer validatePasswordChange(String oldPassword, String newPassword, String confirm) {
         if (oldPassword.isEmpty()) return R.string.val_current_password;
         if (newPassword.length() < 6) return R.string.val_new_password_short;
@@ -151,7 +147,6 @@ public class ProfileViewModel extends AndroidViewModel {
 
     private final MutableLiveData<Event<PasswordResult>> profileResult = new MutableLiveData<>();
 
-    /** Kết quả sửa hồ sơ (dùng chung kiểu với đổi mật khẩu: success + thông báo) */
     public LiveData<Event<PasswordResult>> getProfileResult() {
         return profileResult;
     }
@@ -159,7 +154,6 @@ public class ProfileViewModel extends AndroidViewModel {
     private static final java.util.regex.Pattern EMAIL =
             java.util.regex.Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
 
-    /** Kiểm tra dữ liệu sửa hồ sơ, trả về id chuỗi thông báo lỗi hoặc null nếu hợp lệ. */
     public static Integer validateProfile(String email, String nationality, String birthYear, int currentYear) {
         if (!EMAIL.matcher(email.trim()).matches()) return R.string.val_email;
         if (email.trim().length() > 100) return R.string.val_email_long;
@@ -211,7 +205,6 @@ public class ProfileViewModel extends AndroidViewModel {
         sessionLive.removeObserver(sessionObserver);
     }
 
-    /** 1 = thắng, -1 = thua, 0 = hoà (theo góc nhìn [me]) */
     public static int outcomeFor(MatchItem m, String me) {
         boolean iAmWhite = me != null && me.equalsIgnoreCase(m.playerWhiteUsername);
         String result = m.result != null ? m.result.toUpperCase(Locale.ROOT) : "";
@@ -225,10 +218,6 @@ public class ProfileViewModel extends AndroidViewModel {
         }
     }
 
-    /**
-     * Elo của [me] theo thời gian để vẽ biểu đồ: Elo trước ván cũ nhất, rồi Elo sau từng ván.
-     * @param historyNewestFirst lịch sử đấu, ván mới nhất đứng đầu (như ChessRepository trả về)
-     */
     public static List<Double> eloSeries(List<MatchItem> historyNewestFirst, String me) {
         List<Double> points = new ArrayList<>();
         for (int i = historyNewestFirst.size() - 1; i >= 0; i--) {

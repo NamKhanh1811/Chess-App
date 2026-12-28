@@ -13,7 +13,6 @@ local.properties
 *.jks
 *.keystore
 
-# Server
 server/.env
 server/backend/target/
 server/socket/node_modules/

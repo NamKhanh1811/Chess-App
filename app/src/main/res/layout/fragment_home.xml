@@ -10,7 +10,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -89,7 +88,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Thẻ chính: chơi online -->
         <LinearLayout
             android:id="@+id/card_online"
             android:layout_width="match_parent"
@@ -137,7 +135,6 @@
             android:layout_width="match_parent"
             android:layout_height="7dp" />
 
-        <!-- Chỉ hiện khi có ván offline đang chơi dở -->
         <include
             android:id="@+id/tile_resume"
             layout="@layout/item_home_tile"
@@ -159,7 +156,6 @@
             android:id="@+id/tile_learn"
             layout="@layout/item_home_tile" />
 
-        <!-- Thành tích (chỉ hiện khi đã đăng nhập và có lịch sử đấu) -->
         <LinearLayout
             android:id="@+id/stats_section"
             android:layout_width="match_parent"

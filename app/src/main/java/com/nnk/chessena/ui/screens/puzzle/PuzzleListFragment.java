@@ -20,13 +20,11 @@ import com.nnk.chessena.ui.navigation.Navigator;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Danh sách câu đố */
 public class PuzzleListFragment extends Fragment {
 
     private PuzzleProgressStore progress;
     private PuzzleAdapter adapter;
     private View cardDaily;
-    /** Các câu đã giải lúc vẽ danh sách gần nhất */
     private Set<Integer> shownSolved = new HashSet<>();
 
     public PuzzleListFragment() {
@@ -46,7 +44,6 @@ public class PuzzleListFragment extends Fragment {
         renderDaily();
     }
 
-    /** Thẻ "Câu đố hôm nay": tên câu, đã giải chưa, chuỗi ngày liên tiếp. */
     private void renderDaily() {
         long today = Puzzles.today();
         int index = Puzzles.dailyIndex(today);
@@ -63,7 +60,6 @@ public class PuzzleListFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // quay lại từ màn giải đố: chỉ vẽ lại những câu vừa được giải
         if (adapter == null) return;
         renderDaily();
         Set<Integer> now = progress.solvedIds();

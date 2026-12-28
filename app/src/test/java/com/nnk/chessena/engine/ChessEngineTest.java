@@ -14,10 +14,8 @@ import java.util.List;
 
 import static org.junit.Assert.assertNull;
 
-/** Chạy: chuột phải thư mục test → Run 'Tests in engine' (không cần emulator). */
 public class ChessEngineTest {
 
-    /** Tạo bàn cờ trống rồi đặt quân theo cặp ("e8", "bk"), ("e1", "wq")... */
     private static String[][] emptyRows(String... squareAndPiece) {
         String[][] rows = new String[8][8];
         for (String[] row : rows) java.util.Arrays.fill(row, ChessEngine.EMPTY);
@@ -98,12 +96,10 @@ public class ChessEngineTest {
             }
             GameOver over = e.getGameOver();
             if (p.mate) {
-                // câu đố chiếu hết: kết thúc phải đúng là chiếu hết, bên giải thắng
                 assertNotNull("Câu đố " + p.id + " chưa chiếu hết", over);
                 assertFalse("Câu đố " + p.id + " lại thành hoà", over.isDraw());
                 assertEquals("Câu đố " + p.id + " sai bên thắng", p.sideToMove, over.winner);
             } else {
-                // câu đố ăn quân: ván không được kết thúc (vd hoà vì thiếu quân sau khi ăn)
                 assertNull("Câu đố " + p.id + " kết thúc bất ngờ: " + (over != null ? over.message : ""), over);
             }
         }
@@ -114,10 +110,6 @@ public class ChessEngineTest {
         java.util.Set<Integer> ids = new java.util.HashSet<>();
         for (Puzzle p : Puzzles.PUZZLES) assertTrue("Trùng id câu đố " + p.id, ids.add(p.id));
     }
-
-    // ------------------------------------------------------------------
-    //  Luật cờ chuẩn
-    // ------------------------------------------------------------------
 
     private static void play(ChessEngine e, String... uci) {
         for (String m : uci) {
@@ -149,7 +141,6 @@ public class ChessEngineTest {
         assertEquals("Qh5+", last(e.getMoveHistory()).notation);
         assertTrue(e.isKingUnderAttack('b'));
         assertNull(e.getGameOver());
-        // đang bị chiếu: chỉ còn g7g6 (chặn); Vua không được đi f7 vì Hậu vẫn canh ô đó
         assertFalse(canMove(e, "a7", "a6"));
         assertFalse(canMove(e, "e8", "f7"));
         assertTrue(canMove(e, "g7", "g6"));
@@ -159,7 +150,7 @@ public class ChessEngineTest {
     public void stalemateIsDraw() {
         ChessEngine e = new ChessEngine();
         e.loadPosition(emptyRows("h8", "bk", "f7", "wk", "g5", "wq"), 'w');
-        MoveResult r = e.movePiece(3, 6, 2, 6); // Qg5-g6
+        MoveResult r = e.movePiece(3, 6, 2, 6);
         assertTrue(r.valid);
         assertNotNull(r.gameOver);
         assertTrue(r.gameOver.isDraw());
@@ -189,18 +180,17 @@ public class ChessEngineTest {
         assertTrue(canMove(e, "e5", "d6"));
         play(e, "e5d6");
         assertEquals("wp", e.getBoard()[2][3]);
-        assertEquals(ChessEngine.EMPTY, e.getBoard()[3][3]); // Tốt Đen ở d5 đã bị ăn
+        assertEquals(ChessEngine.EMPTY, e.getBoard()[3][3]);
         assertEquals("exd6", last(e.getMoveHistory()).notation);
         assertEquals(1, e.getBlackLost().size());
 
         ChessEngine f = new ChessEngine();
         play(f, "e2e4", "a7a6", "e4e5", "d7d5", "h2h3", "a6a5");
-        assertFalse(canMove(f, "e5", "d6")); // đã lỡ cơ hội
+        assertFalse(canMove(f, "e5", "d6"));
     }
 
     @Test
     public void loadPositionWithEnPassantTarget() {
-        // online: nạp lại bàn cờ từ server sau khi Đen vừa đi d7-d5
         String[][] rows = emptyRows("e1", "wk", "e8", "bk", "e5", "wp", "d5", "bp");
         ChessEngine e = new ChessEngine();
         e.loadPosition(rows, 'w', new MovedFlags(true, true, true, true, true, true), new Square(2, 3));
@@ -212,7 +202,6 @@ public class ChessEngineTest {
 
     @Test
     public void enPassantCannotExposeKing() {
-        // Tốt Trắng e5 bắt d6 qua đường sẽ mở hàng 5: Xe Đen a5 chiếu Vua Trắng h5
         ChessEngine e = new ChessEngine();
         e.loadPosition(emptyRows("h5", "wk", "e5", "wp", "d7", "bp", "a5", "br", "a8", "bk"), 'b');
         play(e, "d7d5");
@@ -222,22 +211,18 @@ public class ChessEngineTest {
     @Test
     public void castlingRules() {
         MovedFlags fresh = new MovedFlags();
-        // không được nhập thành qua ô bị tấn công (f1)
         ChessEngine a = new ChessEngine();
         a.loadPosition(emptyRows("e1", "wk", "h1", "wr", "f8", "br", "a8", "bk"), 'w', fresh);
         assertFalse(canMove(a, "e1", "g1"));
-        // không được nhập thành khi đang bị chiếu
         ChessEngine b = new ChessEngine();
         b.loadPosition(emptyRows("e1", "wk", "h1", "wr", "e8", "br", "a8", "bk"), 'w', fresh.copy());
         assertFalse(canMove(b, "e1", "g1"));
-        // ô b1 bị tấn công thì vẫn nhập thành cánh Hậu được (Vua không đi qua b1)
         ChessEngine c = new ChessEngine();
         c.loadPosition(emptyRows("e1", "wk", "a1", "wr", "b8", "br", "h8", "bk"), 'w', fresh.copy());
         assertTrue(canMove(c, "e1", "c1"));
         MoveResult r = c.movePiece(7, 4, 7, 2);
         assertEquals(CastleSide.QUEENSIDE, r.castle);
         assertEquals("wr", c.getBoard()[7][3]);
-        // Xe bị ăn tại ô gốc thì mất quyền nhập thành phía đó
         ChessEngine d = new ChessEngine();
         d.loadPosition(emptyRows("e1", "wk", "h1", "wr", "h8", "br", "a8", "bk"), 'b', fresh.copy());
         play(d, "h8h1");
@@ -266,7 +251,7 @@ public class ChessEngineTest {
     public void insufficientMaterialIsDraw() {
         ChessEngine e = new ChessEngine();
         e.loadPosition(emptyRows("e1", "wk", "e8", "bk", "c3", "wn", "d5", "bp"), 'w');
-        MoveResult r = e.movePiece(5, 2, 3, 3); // Nxd5 -> còn K+N vs K
+        MoveResult r = e.movePiece(5, 2, 3, 3);
         assertTrue(r.valid);
         assertNotNull(r.gameOver);
         assertTrue(r.gameOver.isDraw());
@@ -297,7 +282,6 @@ public class ChessEngineTest {
 
     @Test
     public void aiOutOfTimeFallsBackToShallowerSearch() {
-        // giới hạn 0 ms: lượt tìm ở độ sâu đầy đủ bị dừng ngay, phải dùng kết quả độ sâu thấp hơn
         ChessEngine e = new ChessEngine();
         play(e, "e2e4", "e7e5", "g1f3", "b8c6");
         long start = System.currentTimeMillis();
@@ -311,11 +295,6 @@ public class ChessEngineTest {
         Move m = ChessAI.findBestMove(mate, Difficulty.MASTER, new java.util.Random(1), 0);
         assertNotNull("hết giờ vẫn phải thấy chiếu hết 1 nước", mate.movePiece(m.from.r, m.from.c, m.to.r, m.to.c).gameOver);
     }
-
-    // ------------------------------------------------------------------
-    //  Perft: đếm số nước đi hợp lệ theo độ sâu, so với số liệu chuẩn
-    //  (https://www.chessprogramming.org/Perft_Results)
-    // ------------------------------------------------------------------
 
     private static long perft(ChessEngine e, int depth) {
         char side = e.getTurn();
@@ -374,7 +353,6 @@ public class ChessEngineTest {
 
     @Test
     public void perftPromotions() {
-        // Trắng đã mất quyền nhập thành, Đen còn cả hai phía
         MovedFlags f = new MovedFlags(true, false, true, true, false, false);
         ChessEngine e = fromFen("r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1", 'w', f);
         assertEquals(6, perft(e, 1));
@@ -384,7 +362,6 @@ public class ChessEngineTest {
 
     @Test
     public void perftPosition5() {
-        // Trắng còn nhập thành, Đen đã mất
         MovedFlags f = new MovedFlags(false, true, false, false, true, true);
         ChessEngine e = fromFen("rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R", 'w', f);
         assertEquals(44, perft(e, 1));
@@ -392,11 +369,6 @@ public class ChessEngineTest {
         assertEquals(62379, perft(e, 3));
     }
 
-    // ------------------------------------------------------------------
-    //  Bộ sinh nước nhanh + make/unmake của AI phải khớp hoàn toàn với engine chuẩn
-    // ------------------------------------------------------------------
-
-    /** Chuỗi mô tả toàn bộ trạng thái cần khôi phục sau unmakeMove(). */
     private static String stateKey(ChessEngine e) {
         StringBuilder sb = new StringBuilder();
         for (String[] row : e.getBoard()) for (String p : row) sb.append(p).append(',');
@@ -412,7 +384,6 @@ public class ChessEngineTest {
         return ((List<?>) m.invoke(e, piece, r, c)).size();
     }
 
-    /** Duyệt cây như perft nhưng bằng genLegal + makeMove/unmakeMove, so từng nút với allMovesFor. */
     private static long fastPerft(ChessEngine e, int depth) throws Exception {
         java.util.Set<Integer> expected = new java.util.HashSet<>();
         for (Move m : e.allMovesFor(e.getTurn())) {
@@ -456,7 +427,7 @@ public class ChessEngineTest {
         assertEquals(8902, fastPerft(new ChessEngine(), 3));
         MovedFlags none = new MovedFlags();
         ChessEngine k = fromFen("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R", 'w', none);
-        assertEquals(97862, fastPerft(k, 3)); // độ sâu 3 chưa có nước phong cấp nên khớp số chuẩn
+        assertEquals(97862, fastPerft(k, 3));
     }
 
     @Test
@@ -469,7 +440,7 @@ public class ChessEngineTest {
     public void fastGeneratorMatchesEngineOnPromotionsAndCastling() throws Exception {
         MovedFlags f = new MovedFlags(true, false, true, true, false, false);
         ChessEngine e = fromFen("r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1", 'w', f);
-        fastPerft(e, 3); // so sánh tập nước ở từng nút và khả năng hoàn tác (đếm nút khác perft chuẩn vì chỉ phong Hậu)
+        fastPerft(e, 3);
         MovedFlags p5 = new MovedFlags(false, true, false, false, true, true);
         fastPerft(fromFen("rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R", 'w', p5), 3);
     }

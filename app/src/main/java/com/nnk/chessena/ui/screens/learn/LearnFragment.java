@@ -24,7 +24,6 @@ import com.nnk.chessena.ui.theme.BoardColors;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Trang Học cờ: chọn một quân để xem các ô nó có thể đi (dùng chính getMoves của engine). */
 public class LearnFragment extends Fragment {
 
     private static final class Lesson {
@@ -48,7 +47,6 @@ public class LearnFragment extends Fragment {
             new Lesson('p', R.string.piece_pawn, R.string.learn_pawn),
     };
 
-    /** {tiêu đề, nội dung} – id chuỗi */
     private static final int[][] RULES = {
             {R.string.rule_goal_title, R.string.rule_goal},
             {R.string.rule_draw_title, R.string.rule_draw},
@@ -121,7 +119,6 @@ public class LearnFragment extends Fragment {
                     i == selected ? AppColors.PRIMARY : Color.TRANSPARENT, 2));
         }
 
-        // Thế cờ minh hoạ: một quân Trắng giữa bàn (Tốt ở e2, kèm Mã Đen để minh hoạ nước ăn chéo)
         Square pos = lesson.piece == 'p' ? new Square(6, 4) : new Square(4, 3);
         String[][] rows = new String[8][8];
         for (int r = 0; r < 8; r++) {

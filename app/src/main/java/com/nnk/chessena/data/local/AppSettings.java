@@ -1,6 +1,5 @@
 package com.nnk.chessena.data.local;
 
-/** Cài đặt của người dùng (giá trị mặc định giống bản Kotlin cũ). */
 public final class AppSettings {
     public final BoardTheme boardTheme;
     public final boolean sound;

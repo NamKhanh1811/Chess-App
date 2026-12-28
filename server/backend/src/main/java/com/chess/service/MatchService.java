@@ -21,13 +21,11 @@ public class MatchService {
     private final UserRepository userRepository;
     private final MatchHistoryRepository matchHistoryRepository;
 
-    // ELO helper functions
     private double expectedScore(double ratingA, double ratingB) {
         return 1.0 / (1.0 + Math.pow(10.0, (ratingB - ratingA) / 400.0));
     }
 
     private double clamp(double v) {
-        // optional: keep decimals reasonable
         return Math.round(v * 100.0) / 100.0;
     }
 
@@ -69,19 +67,16 @@ public class MatchService {
         double whiteChange = whiteAfter - whiteBefore;
         double blackChange = blackAfter - blackBefore;
 
-        // optional: round to 2 decimals
         whiteAfter = clamp(whiteAfter);
         blackAfter = clamp(blackAfter);
         whiteChange = clamp(whiteChange);
         blackChange = clamp(blackChange);
 
-        // persist new ratings
         whiteUser.setElo(whiteAfter);
         blackUser.setElo(blackAfter);
         userRepository.save(whiteUser);
         userRepository.save(blackUser);
 
-        // save history
         MatchHistory mh = new MatchHistory();
         mh.setPlayerWhiteId(whiteUser.getId());
         mh.setPlayerBlackId(blackUser.getId());
@@ -94,7 +89,6 @@ public class MatchService {
         mh.setBlackEloAfter(blackAfter);
         mh.setWhiteEloChange(whiteChange);
         mh.setBlackEloChange(blackChange);
-        // chỉ lưu khi đúng định dạng; sai thì bỏ qua chứ không làm mất kết quả trận / Elo
         mh.setReason(req.getReason() != null && REASON.matcher(req.getReason()).matches() ? req.getReason() : null);
         mh.setMoves(req.getMoves() != null && req.getMoves().length() <= 8000
                 && MOVES.matcher(req.getMoves()).matches() ? req.getMoves() : null);

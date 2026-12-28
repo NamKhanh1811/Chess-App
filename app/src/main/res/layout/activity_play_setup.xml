@@ -20,7 +20,6 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Chỉ hiện khi đấu với máy -->
             <LinearLayout
                 android:id="@+id/section_ai"
                 android:layout_width="match_parent"
@@ -66,7 +65,6 @@
                     android:layout_height="20dp" />
             </LinearLayout>
 
-            <!-- Chỉ hiện khi chơi trực tuyến -->
             <LinearLayout
                 android:id="@+id/section_online"
                 android:layout_width="match_parent"

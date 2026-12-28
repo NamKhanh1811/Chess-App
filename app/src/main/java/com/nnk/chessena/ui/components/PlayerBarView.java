@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** Thanh người chơi: avatar, tên, quân đã ăn được, chênh lệch điểm và đồng hồ. */
 public class PlayerBarView extends LinearLayout {
 
     private final ImageView avatarIcon;
@@ -48,11 +47,6 @@ public class PlayerBarView extends LinearLayout {
         clockView = findViewById(R.id.tv_clock);
     }
 
-    /**
-     * @param capturedPieces quân đối phương mà người này đã ăn
-     * @param clockSeconds   null = không hiện đồng hồ
-     * @param advantage      điểm chênh lệch quân so với đối thủ (chỉ hiện khi &gt; 0)
-     */
     public void bind(String name, String subtitle, List<String> capturedPieces, Integer clockSeconds,
                      boolean isActive, boolean isBot, int advantage) {
         avatarIcon.setImageResource(isBot ? R.drawable.ic_smart_toy : R.drawable.ic_person);

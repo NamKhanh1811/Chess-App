@@ -28,7 +28,6 @@ import java.util.List;
 
 public class SettingsActivity extends BaseActivity {
 
-    /** Callback khi bật/tắt một công tắc */
     private interface Toggle {
         void set(boolean value);
     }
@@ -56,7 +55,6 @@ public class SettingsActivity extends BaseActivity {
         swCoords = setupToggle(R.id.toggle_coords, getString(R.string.settings_coords), getString(R.string.settings_coords_sub), v -> store.setCoordinates(v));
         swHighlight = setupToggle(R.id.toggle_highlight, getString(R.string.settings_highlight), getString(R.string.settings_highlight_sub), v -> store.setHighlight(v));
 
-        // Ngôn ngữ: đổi xong AppCompat tự tạo lại các màn đang mở
         ChipGroup languages = findViewById(R.id.chips_language);
         languages.check(ChessenaApp.LANG_EN.equals(ChessenaApp.language()) ? R.id.chip_lang_en : R.id.chip_lang_vi);
         languages.setOnCheckedStateChangeListener((group, ids) -> {
@@ -75,7 +73,6 @@ public class SettingsActivity extends BaseActivity {
         });
     }
 
-    /** Ô xem trước theme: lưới 2x2 màu ô sáng/tối + tên theme. */
     private View createThemeOption(BoardTheme theme) {
         BoardColors c = BoardColors.forTheme(theme);
         int cell = GameWidgets.dp(this, 30);
@@ -103,10 +100,8 @@ public class SettingsActivity extends BaseActivity {
         }
         grid.setTag(theme);
         themePreviews.add(grid);
-        // WRAP_CONTENT: nếu không lưới bị kéo giãn hết cột và viền chọn bị lệch
         column.addView(grid, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        // bấm vào ô màu hay vào tên đều chọn được
         column.setOnClickListener(v -> store.setTheme(theme));
         column.setClickable(true);
         column.setFocusable(true);

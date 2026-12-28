@@ -2,7 +2,6 @@ package com.nnk.chessena.ui.theme;
 
 import com.nnk.chessena.data.local.BoardTheme;
 
-/** Màu của bàn cờ theo từng theme. */
 public final class BoardColors {
     public final int light;
     public final int dark;

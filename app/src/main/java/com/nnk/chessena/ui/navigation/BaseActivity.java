@@ -11,10 +11,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-/**
- * Activity gốc của app: vẽ tràn viền (status bar trong suốt, chữ sáng) và tự chừa khoảng
- * cho thanh trạng thái / thanh điều hướng / bàn phím để nội dung không bị che.
- */
 public abstract class BaseActivity extends AppCompatActivity {
 
     @Override

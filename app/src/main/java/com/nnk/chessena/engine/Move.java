@@ -2,7 +2,6 @@ package com.nnk.chessena.engine;
 
 import androidx.annotation.NonNull;
 
-/** Một nước đi: từ ô [from] tới ô [to]. */
 public final class Move {
     public final Square from;
     public final Square to;

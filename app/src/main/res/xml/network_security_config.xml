@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bản release: chỉ dùng HTTPS (server deploy), riêng emulator (10.0.2.2) / localhost được dùng HTTP.
-     Bản debug (src/debug) cho phép HTTP với mọi địa chỉ để test với server chạy trong mạng LAN. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
     <domain-config cleartextTrafficPermitted="true">

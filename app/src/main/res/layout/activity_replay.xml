@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Xem lại ván online: bàn cờ + nút chuyển nước (đầu, trước, sau, cuối) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -54,7 +53,6 @@
         android:paddingVertical="8dp"
         android:textAppearance="@style/TextAppearance.Chessena.Secondary" />
 
-    <!-- Nhận xét của phần phân tích cho nước đang xem -->
     <TextView
         android:id="@+id/tv_analysis"
         android:layout_width="match_parent"

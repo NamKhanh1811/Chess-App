@@ -1,15 +1,11 @@
-// Test luật cờ của socket server: node test/engine.test.js (hoặc npm test)
-// Cùng các trường hợp với app/src/test/.../ChessEngineTest.java để 2 bên chắc chắn cùng luật.
 const assert = require('assert');
 const { ChessEngine, EMPTY } = require('../ChessEngine');
 
 const ALL_MOVED = { wk: true, bk: true, wr1: true, wr2: true, br1: true, br2: true };
 const FRESH = { wk: false, bk: false, wr1: false, wr2: false, br1: false, br2: false };
 
-/** "e2" -> [6, 4] */
 const sq = (s) => [8 - Number(s[1]), s.charCodeAt(0) - 97];
 
-/** Bàn cờ trống rồi đặt quân: emptyRows("e8", "bk", "e1", "wk") */
 function emptyRows(...pairs) {
   const rows = Array.from({ length: 8 }, () => Array(8).fill(EMPTY));
   for (let i = 0; i < pairs.length; i += 2) {
@@ -170,7 +166,6 @@ const tests = {
     assert.ok(r.valid && r.promotion);
     assert.deepStrictEqual(r.promotionPos, { r: 0, c: 0 });
     assert.strictEqual(e.promotionColor, 'w');
-    // đang chờ chọn quân: bên kia chưa được đi
     assert.ok(!e.movePiece(0, 7, 1, 7).valid);
     assert.deepStrictEqual(e.getMoves('bk', 0, 7), []);
     assert.ok(!e.promote('k'));
@@ -184,7 +179,6 @@ const tests = {
 
   'phong cấp chiếu hết': () => {
     const e = engineAt(emptyRows('a7', 'wp', 'g6', 'wk', 'h8', 'bk', 'b7', 'wr'), 'w');
-    // a8=Q#: Xe b7 khoá hàng 7, Vua g6 canh g7/h7
     assert.ok(e.movePiece(1, 0, 0, 0).promotion);
     assert.ok(e.promote('q'));
     assert.strictEqual(e.gameOver && e.gameOver.reason, 'checkmate');
@@ -218,7 +212,6 @@ const tests = {
   },
 
   'luật 50 nước': () => {
-    // nửa nước thứ 100 liên tiếp không ăn quân, không đi Tốt -> hoà
     const e = engineAt(emptyRows('a1', 'wk', 'h8', 'bk', 'c3', 'wr', 'f6', 'br'), 'w');
     e.halfmoveClock = 98;
     play(e, 'c3c4');

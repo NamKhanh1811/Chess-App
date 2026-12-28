@@ -6,7 +6,6 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Khoá tạm khi đăng nhập sai nhiều lần (đồng hồ giả để không phải chờ thật). */
 class LoginAttemptServiceTest {
 
     private final AtomicLong now = new AtomicLong(1_000_000L);

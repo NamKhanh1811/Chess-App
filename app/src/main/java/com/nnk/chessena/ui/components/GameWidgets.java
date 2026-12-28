@@ -17,7 +17,6 @@ import com.nnk.chessena.ui.theme.AppColors;
 import java.util.List;
 import java.util.Locale;
 
-/** Các hàm dùng chung cho màn hình chơi cờ: tính điểm quân, đồng hồ, hộp thoại, avatar. */
 public final class GameWidgets {
 
     private GameWidgets() {
@@ -27,7 +26,6 @@ public final class GameWidgets {
         void onPick(char piece);
     }
 
-    /** Tổng giá trị quân (Hậu 9, Xe 5, Tượng/Mã 3, Tốt 1). */
     public static int materialValue(List<String> pieces) {
         int sum = 0;
         for (String p : pieces) sum += pieceValue(p);
@@ -55,7 +53,6 @@ public final class GameWidgets {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
-    /** Nền bo góc với màu tuỳ ý (dùng khi màu thay đổi theo trạng thái). */
     public static GradientDrawable rounded(Context context, int color, float radiusDp) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
@@ -63,19 +60,15 @@ public final class GameWidgets {
         return d;
     }
 
-    /** Nền bo góc có viền (dùng cho ô được chọn). */
     public static GradientDrawable roundedWithBorder(Context context, int color, float radiusDp, int borderColor, float borderDp) {
         GradientDrawable d = rounded(context, color, radiusDp);
         d.setStroke(dp(context, borderDp), borderColor);
         return d;
     }
 
-    /** Avatar: chữ cái đầu của tên, viết hoa. */
     public static void bindAvatar(TextView avatar, String name) {
         avatar.setText(name == null || name.isEmpty() ? "" : name.substring(0, 1).toUpperCase(Locale.ROOT));
     }
-
-    // ------------------------------ Hộp thoại ------------------------------
 
     public static AlertDialog showPromotionDialog(Context context, char color, PieceCallback onPick) {
         LinearLayout row = new LinearLayout(context);
@@ -110,7 +103,6 @@ public final class GameWidgets {
         return dialog;
     }
 
-    /** Hộp thoại kết thúc ván: nút chơi lại (nếu có) + nút context.getString(R.string.action_exit). */
     public static AlertDialog showGameOverDialog(Context context, String title, String message,
                                                  String rematchLabel, Runnable onRematch, Runnable onExit) {
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context)
@@ -124,7 +116,6 @@ public final class GameWidgets {
         return dialog;
     }
 
-    /** Như trên, thêm một nút ở giữa (vd "Phân tích"). */
     public static AlertDialog showGameOverDialog(Context context, String title, String message,
                                                  String rematchLabel, Runnable onRematch, Runnable onExit,
                                                  String extraLabel, Runnable onExtra) {
@@ -140,7 +131,6 @@ public final class GameWidgets {
         return dialog;
     }
 
-    /** Hộp thoại xác nhận (đầu hàng, rời trận...). */
     public static AlertDialog showConfirmDialog(Context context, String title, String message,
                                                 String confirm, Runnable onConfirm) {
         AlertDialog dialog = new MaterialAlertDialogBuilder(context)
@@ -153,10 +143,6 @@ public final class GameWidgets {
         return dialog;
     }
 
-    /**
-     * Ô chỉ nhận chữ không dấu (tên đăng nhập, mật khẩu, email): gợi ý bàn phím tiếng Anh,
-     * nếu không khi app ở tiếng Việt bàn phím Telex sẽ biến "tester" thành "tểt".
-     */
     public static void latinKeyboard(android.widget.TextView... fields) {
         for (android.widget.TextView f : fields) f.setImeHintLocales(new android.os.LocaleList(java.util.Locale.US));
     }

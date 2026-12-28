@@ -29,8 +29,6 @@ public class MatchController {
     @Value("${internal.api-key}")
     private String internalApiKey;
 
-    // Chỉ socket server được gọi (kèm header X-Internal-Key) khi ván kết thúc,
-    // để người chơi không tự gửi kết quả giả lên server.
     @PostMapping("/result")
     public ResponseEntity<?> postResult(@RequestHeader(value = "X-Internal-Key", required = false) String key,
                                         @RequestBody MatchResultRequest req) {
@@ -42,7 +40,6 @@ public class MatchController {
         return ResponseEntity.ok(saved);
     }
 
-    // Get history for a username
     @GetMapping("/history/{username}")
     public ResponseEntity<?> getHistory(@PathVariable String username) {
         List<MatchHistory> list = matchHistoryRepository.findByPlayerWhiteUsernameOrPlayerBlackUsernameOrderByPlayedAtDesc(username, username);

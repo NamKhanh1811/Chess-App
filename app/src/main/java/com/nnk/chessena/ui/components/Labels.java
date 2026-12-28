@@ -8,16 +8,11 @@ import com.nnk.chessena.engine.Difficulty;
 import com.nnk.chessena.engine.GameAnalysis;
 import com.nnk.chessena.engine.GameOver;
 
-/**
- * Tên hiển thị (theo ngôn ngữ đang chọn) cho các giá trị của engine / cài đặt.
- * Engine là Java thuần nên không tự lấy chuỗi từ resources.
- */
 public final class Labels {
 
     private Labels() {
     }
 
-    /** "Trắng" / "Đen" */
     public static String color(Context c, char color) {
         return c.getString(color == 'w' ? R.string.color_white : R.string.color_black);
     }
@@ -51,7 +46,6 @@ public final class Labels {
         }
     }
 
-    /** Câu mô tả cách ván kết thúc (ván offline). isAi: đấu với máy */
     public static String gameOver(Context c, GameOver over, boolean isAi) {
         char loser = over.winner == 'w' ? 'b' : 'w';
         switch (over.reason) {

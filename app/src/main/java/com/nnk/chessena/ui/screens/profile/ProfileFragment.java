@@ -28,7 +28,6 @@ public class ProfileFragment extends Fragment {
 
     private final MatchAdapter adapter = new MatchAdapter();
     private static final int HISTORY_PAGE = 10;
-    /** Số ván đang hiện trong lịch sử; bấm "Xem thêm" để tăng */
     private int historyLimit = HISTORY_PAGE;
     private TextView btnMoreHistory;
     private AlertDialog profileDialog;
@@ -40,7 +39,6 @@ public class ProfileFragment extends Fragment {
     private ProfileViewModel vm;
     private AlertDialog passwordDialog;
 
-    /** Mở lại tab Hồ sơ thì tải lại Elo + lịch sử đấu */
     @Override
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
@@ -49,7 +47,6 @@ public class ProfileFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        // Dùng chung ViewModel với Trang chủ (gắn với MainActivity)
         vm = new ViewModelProvider(requireActivity()).get(ProfileViewModel.class);
 
         View btnRefresh = view.findViewById(R.id.btn_refresh);
@@ -143,7 +140,6 @@ public class ProfileFragment extends Fragment {
         });
     }
 
-    /** Chỉ đưa [historyLimit] ván gần nhất vào danh sách (nằm trong ScrollView nên không tái sử dụng dòng). */
     private void renderHistory(ProfileUiState s) {
         int total = s.history.size();
         adapter.submit(total > historyLimit ? s.history.subList(0, historyLimit) : s.history, s.username);
@@ -151,7 +147,6 @@ public class ProfileFragment extends Fragment {
         btnMoreHistory.setText(getString(R.string.profile_more_history, total - historyLimit));
     }
 
-    /** "Quốc tịch: Việt Nam • Năm sinh: 2004" (bỏ phần nào chưa có) */
     private String nationalityLine(UserDto u) {
         if (u == null) return null;
         StringBuilder sb = new StringBuilder();
@@ -178,7 +173,6 @@ public class ProfileFragment extends Fragment {
         tvLabel.setTextSize(13);
     }
 
-    /** Hộp thoại sửa email / quốc tịch / năm sinh, điền sẵn giá trị hiện tại. */
     private void showEditProfileDialog() {
         ProfileUiState s = vm.getState().getValue();
         UserDto u = s != null ? s.user : null;
@@ -196,7 +190,7 @@ public class ProfileFragment extends Fragment {
         profileDialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.action_edit_profile)
                 .setView(form)
-                .setPositiveButton(R.string.action_save, null) // gán sau để không tự đóng khi có lỗi
+                .setPositiveButton(R.string.action_save, null)
                 .setNegativeButton(R.string.action_cancel, null)
                 .show();
         profileDialog.setOnDismissListener(d -> profileDialog = null);
@@ -218,13 +212,13 @@ public class ProfileFragment extends Fragment {
         passwordDialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.action_change_password)
                 .setView(form)
-                .setPositiveButton(R.string.action_save, null) // gán sau để không tự đóng khi có lỗi
+                .setPositiveButton(R.string.action_save, null)
                 .setNegativeButton(R.string.action_cancel, null)
                 .show();
         passwordDialog.setOnDismissListener(d -> passwordDialog = null);
         passwordDialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
             tvError.setVisibility(View.GONE);
-            v.setEnabled(false); // tránh bấm nhiều lần khi đang gửi
+            v.setEnabled(false);
             vm.changePassword(etOld.getText().toString(), etNew.getText().toString(), etConfirm.getText().toString());
         });
     }

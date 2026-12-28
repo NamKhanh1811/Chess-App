@@ -6,14 +6,6 @@ import com.nnk.chessena.engine.Square;
 
 import java.util.List;
 
-/**
- * Các sự kiện nhận từ server Socket.IO (tên event: playerColor, startGame,
- * waitingForOpponent, bothPlayersJoined, valid_moves, move_broadcast, promotion_required,
- * promotion_done, invalidMove, game_over, match_result, opponentLeft) + các event mới:
- * resign, offer_draw / draw_offered, respond_draw / draw_declined, đồng hồ (clock, mili giây),
- * offer_rematch / rematch_offered, respond_rematch / rematch_declined / rematch_unavailable,
- * rejoin_game / resume_game / rejoin_failed, opponent_disconnected / opponent_reconnected.
- */
 public abstract class OnlineEvent {
 
     private OnlineEvent() {
@@ -57,7 +49,6 @@ public abstract class OnlineEvent {
     public static final class BothPlayersJoined extends OnlineEvent {
         public final String whiteUsername;
         public final String blackUsername;
-        /** Thời gian còn lại (ms); null nếu server không gửi đồng hồ */
         public final Clock clock;
 
         public BothPlayersJoined(String whiteUsername, String blackUsername, Clock clock) {
@@ -67,7 +58,6 @@ public abstract class OnlineEvent {
         }
     }
 
-    /** Thời gian còn lại của 2 bên (mili giây) do server gửi. */
     public static final class Clock {
         public final long whiteMs;
         public final long blackMs;
@@ -137,7 +127,6 @@ public abstract class OnlineEvent {
 
     public static final class GameOverEvent extends OnlineEvent {
         public final String winner;
-        /** checkmate | stalemate | insufficient | fifty | repetition | resign | timeout | abandon | draw */
         public final String reason;
 
         public GameOverEvent(String winner, String reason) {
@@ -151,9 +140,7 @@ public abstract class OnlineEvent {
         public final String whiteUsername;
         public final String blackUsername;
         public final String reason;
-        /** Server đã lưu kết quả + cập nhật Elo hay chưa */
         public final boolean saved;
-        /** Elo trước/sau ván [trước, sau] của từng bên (null nếu server không gửi) */
         public final double[] whiteElo;
         public final double[] blackElo;
 
@@ -172,27 +159,21 @@ public abstract class OnlineEvent {
     public static final class OpponentLeft extends OnlineEvent {
     }
 
-    /** Đối thủ xin hoà */
     public static final class DrawOffered extends OnlineEvent {
     }
 
-    /** Đối thủ từ chối lời xin hoà của mình */
     public static final class DrawDeclined extends OnlineEvent {
     }
 
-    /** Đối thủ mời đấu lại */
     public static final class RematchOffered extends OnlineEvent {
     }
 
-    /** Đối thủ từ chối đấu lại */
     public static final class RematchDeclined extends OnlineEvent {
     }
 
-    /** Không đấu lại được (đối thủ đã rời phòng) */
     public static final class RematchUnavailable extends OnlineEvent {
     }
 
-    /** Đối thủ mất kết nối, server giữ chỗ trong graceMs */
     public static final class OpponentDisconnected extends OnlineEvent {
         public final long graceMs;
 
@@ -201,11 +182,9 @@ public abstract class OnlineEvent {
         }
     }
 
-    /** Đối thủ đã vào lại ván */
     public static final class OpponentReconnected extends OnlineEvent {
     }
 
-    /** Server từ chối yêu cầu vào trận (vd. tự thách đấu chính mình) */
     public static final class JoinError extends OnlineEvent {
         public final String message;
 
@@ -214,11 +193,9 @@ public abstract class OnlineEvent {
         }
     }
 
-    /** Không vào lại được ván cũ (ván đã kết thúc khi mình mất kết nối) */
     public static final class RejoinFailed extends OnlineEvent {
     }
 
-    /** Vào lại ván đang dở: server gửi toàn bộ trạng thái ván */
     public static final class ResumeGame extends OnlineEvent {
         public final char color;
         public final String[][] board;

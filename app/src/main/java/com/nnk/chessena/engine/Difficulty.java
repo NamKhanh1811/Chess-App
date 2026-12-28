@@ -1,9 +1,5 @@
 package com.nnk.chessena.engine;
 
-/**
- * Các mức độ khó của AI.
- * depth = số nửa nước AI tính trước.
- */
 public enum Difficulty {
     EASY("Dễ", 1),
     MEDIUM("Trung bình", 2),

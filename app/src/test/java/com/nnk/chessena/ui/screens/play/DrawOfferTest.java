@@ -4,7 +4,6 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
-/** Máy chỉ nhận hoà khi ván đã đi được một lúc và nó không đang hơn thế. */
 public class DrawOfferTest {
 
     @Test

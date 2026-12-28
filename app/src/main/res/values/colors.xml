@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bảng màu tối, nút xanh lá (trùng với ui/theme/AppColors.java) -->
 <resources>
     <color name="bg">#302E2B</color>
     <color name="surface">#262522</color>

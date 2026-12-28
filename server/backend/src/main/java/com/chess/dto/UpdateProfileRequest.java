@@ -8,7 +8,6 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Sửa hồ sơ: chỉ các trường người dùng được tự đổi (không có tên đăng nhập, Elo, quyền). */
 @Getter @Setter
 public class UpdateProfileRequest {
     @NotBlank(message = "Vui lòng nhập email")

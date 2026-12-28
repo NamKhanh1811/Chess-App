@@ -2,7 +2,6 @@ package com.nnk.chessena.engine;
 
 import androidx.annotation.NonNull;
 
-/** Một ô trên bàn cờ: r = hàng (0 là phía Đen), c = cột (0 là cột a). */
 public final class Square {
     public final int r;
     public final int c;

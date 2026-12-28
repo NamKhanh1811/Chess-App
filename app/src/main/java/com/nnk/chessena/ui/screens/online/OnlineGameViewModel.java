@@ -29,9 +29,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Chơi trực tuyến: server giữ ván cờ, client chỉ gửi yêu cầu và vẽ lại bàn cờ server trả về.
- */
 public class OnlineGameViewModel extends AndroidViewModel {
 
     private final OnlineGameClient client;
@@ -40,24 +37,17 @@ public class OnlineGameViewModel extends AndroidViewModel {
     private final MutableLiveData<OnlineUiState> state = new MutableLiveData<>(new OnlineUiState());
     private final MutableLiveData<Event<Boolean>> sound = new MutableLiveData<>();
 
-    /** Mất kết nối giữa ván mà sau ngần này vẫn chưa vào lại được thì coi như thua */
     private static final long REJOIN_TIMEOUT_MS = 40_000;
 
     private boolean joined = false;
-    /** Thời gian mỗi bên (phút) và tên bạn bè được thách đấu (null = ghép ngẫu nhiên) */
     private int minutes = 10;
     private String friend;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable rejoinTimeout = this::onRejoinTimeout;
-    /** Người chơi đã đóng hộp thoại kết quả */
     public boolean resultDismissed = false;
 
-    // --- Giảm độ trễ: server ở xa nên mỗi lần hỏi-đáp mất ~0,25 giây ---
-    /** Vua/Xe đã từng rời ô gốc (để tự tính nước nhập thành trên máy) */
     private MovedFlags movedSeen = new MovedFlags();
-    /** Số yêu cầu get_valid_moves chưa có trả lời; chỉ dùng trả lời của yêu cầu mới nhất */
     private int pendingValidMoves = 0;
-    /** Trạng thái trước nước đi hiện sẵn (chờ server xác nhận), để hoàn tác nếu server từ chối */
     private OnlineUiState beforeOptimistic;
     private Move optimisticMove;
 
@@ -70,7 +60,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         start();
     }
 
-    /** Gọi trong onCreate của màn chơi, trước khi kết nối xong (sự kiện socket chạy sau trên luồng chính) */
     public void configure(int minutes, String friend) {
         this.minutes = minutes;
         this.friend = friend;
@@ -130,18 +119,15 @@ public class OnlineGameViewModel extends AndroidViewModel {
                 joined = true;
                 client.joinGame(minutes, friend);
             } else if (s.reconnecting) {
-                // socket tự kết nối lại sau khi rớt mạng -> xin vào lại ván đang dở
                 client.rejoinGame();
             }
             return;
         } else if (e instanceof OnlineEvent.ConnectError) {
-            // đang chơi / đã xong ván thì giữ nguyên bàn cờ và kết quả, chỉ báo lỗi khi đang kết nối / chờ ghép
             if (s.status == OnlineStatus.PLAYING || s.status == OnlineStatus.ENDED) return;
             s.status = OnlineStatus.ERROR;
             s.message = ((OnlineEvent.ConnectError) e).message;
         } else if (e instanceof OnlineEvent.Disconnected) {
             if (s.status == OnlineStatus.PLAYING) {
-                // server giữ chỗ một lúc; socket tự kết nối lại rồi xin vào lại ván (xem Connected)
                 s.reconnecting = true;
                 s.selected = null;
                 s.hints = Collections.emptyList();
@@ -151,7 +137,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
                 handler.removeCallbacks(rejoinTimeout);
                 handler.postDelayed(rejoinTimeout, REJOIN_TIMEOUT_MS);
             } else if (s.status == OnlineStatus.ENDED) {
-                // đã ra khỏi phòng trên server -> không đấu lại được nữa
                 s.opponentGone = true;
                 s.rematchOffered = false;
                 s.rematchPending = false;
@@ -177,7 +162,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
             setClock(s, ev.clock);
         } else if (e instanceof OnlineEvent.ValidMoves) {
             pendingValidMoves = Math.max(0, pendingValidMoves - 1);
-            // bỏ qua trả lời cũ (đã chọn quân khác) – gợi ý đã được tính sẵn trên máy
             if (s.selected == null || pendingValidMoves > 0) return;
             s.hints = ((OnlineEvent.ValidMoves) e).moves;
         } else if (e instanceof OnlineEvent.MoveBroadcast) {
@@ -191,11 +175,10 @@ public class OnlineGameViewModel extends AndroidViewModel {
             s.board = ev.board;
             s.turn = ev.turn;
             s.promotion = null;
-            setClock(s, ev.clock); // server tính giờ chọn quân cho người phong cấp
+            setClock(s, ev.clock);
             trackMoved(s.board);
         } else if (e instanceof OnlineEvent.InvalidMove) {
             if (beforeOptimistic != null) {
-                // server không chấp nhận nước đã hiện sẵn -> trả bàn cờ về như cũ
                 s.board = beforeOptimistic.board;
                 s.turn = beforeOptimistic.turn;
                 s.lastMove = beforeOptimistic.lastMove;
@@ -276,7 +259,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         boolean alreadyShown = optimisticMove != null
                 && optimisticMove.from.equals(e.from) && optimisticMove.to.equals(e.to);
         clearOptimistic();
-        // nước của mình đã phát âm thanh lúc hiện sẵn
         if (!alreadyShown) sound.setValue(new Event<>(cap != null));
         trackMoved(e.board);
 
@@ -286,7 +268,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         s.hints = Collections.emptyList();
         s.lastMove = new Move(e.from, e.to);
         setClock(s, e.clock);
-        // đi một nước thì lời xin hoà đang chờ bị huỷ (server cũng huỷ)
         s.drawOffered = false;
         s.drawPending = false;
         List<MoveRecord> moves = new ArrayList<>(s.moves);
@@ -313,7 +294,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         boolean iWon = winnerColor != null && winnerColor.equals(my);
         handler.removeCallbacks(rejoinTimeout);
         if (beforeOptimistic != null) {
-            // ván kết thúc (vd hết giờ) trước khi server nhận nước vừa hiện sẵn -> trả bàn cờ về đúng như server
             s.board = beforeOptimistic.board;
             s.turn = beforeOptimistic.turn;
             s.lastMove = beforeOptimistic.lastMove;
@@ -357,12 +337,11 @@ public class OnlineGameViewModel extends AndroidViewModel {
             case "repetition":
                 s.resultMessage = ChessenaApp.text(R.string.over_repetition);
                 break;
-            default: // "checkmate"
+            default:
                 s.resultMessage = ChessenaApp.text(R.string.online_checkmate);
         }
     }
 
-    /** Xoá dữ liệu ván cũ trước khi bắt đầu ván mới (ghép trận hoặc đấu lại) */
     private void resetGame(OnlineUiState s) {
         movedSeen = new MovedFlags();
         pendingValidMoves = 0;
@@ -389,7 +368,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         resultDismissed = false;
     }
 
-    /** Vào lại ván đang dở (sau khi rớt mạng hoặc mở lại app): lấy toàn bộ trạng thái từ server */
     private void onResumeGame(OnlineUiState s, OnlineEvent.ResumeGame e) {
         handler.removeCallbacks(rejoinTimeout);
         boolean wasReconnecting = s.reconnecting;
@@ -409,7 +387,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         s.message = wasReconnecting ? ChessenaApp.text(R.string.online_reconnected) : ChessenaApp.text(R.string.online_resumed);
     }
 
-    /** Quá lâu không vào lại được ván (server tắt / mất mạng hẳn) */
     private void onRejoinTimeout() {
         OnlineUiState s = current().copy();
         if (!s.reconnecting) return;
@@ -424,7 +401,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         state.setValue(s);
     }
 
-    /** Lưu thời gian còn lại do server gửi, kèm mốc thời gian nhận để đồng hồ tự đếm ngược */
     private static void setClock(OnlineUiState s, OnlineEvent.Clock clock) {
         if (clock == null) return;
         s.clockWhiteMs = clock.whiteMs;
@@ -432,7 +408,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         s.clockAt = SystemClock.elapsedRealtime();
     }
 
-    /** Dừng đồng hồ khi ván kết thúc: chốt thời gian còn lại của bên đang đi */
     private static void freezeClock(OnlineUiState s) {
         if (s.status != OnlineStatus.PLAYING) return;
         long now = SystemClock.elapsedRealtime();
@@ -446,14 +421,12 @@ public class OnlineGameViewModel extends AndroidViewModel {
         String opp = (my != null && my == 'w') ? e.blackUsername : e.whiteUsername;
         if (opp != null) s.opponentName = opp;
         state.setValue(s);
-        // Server tự lưu kết quả + cập nhật Elo, app chỉ hiển thị
         if (!e.saved) {
             appendResultMessage("\n" + ChessenaApp.text(R.string.online_not_saved));
             return;
         }
         double[] elo = my == null ? null : (my == 'w' ? e.whiteElo : e.blackElo);
         if (elo != null) {
-            // tính giống màn Lịch sử đấu: làm tròn Elo trước/sau rồi lấy hiệu
             long delta = Math.round(elo[1]) - Math.round(elo[0]);
             appendResultMessage("\n" + ChessenaApp.text(R.string.online_saved_elo, (delta >= 0 ? "+" : "") + delta));
         } else {
@@ -461,7 +434,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         }
     }
 
-    /** Nước cuối là Tốt đối phương đi 2 ô -> ô nó bước qua (bắt qua đường được), ngược lại null */
     private static Square enPassantTarget(String[][] board, char turn, Move last) {
         if (last == null || last.from.c != last.to.c || Math.abs(last.from.r - last.to.r) != 2) return null;
         String p = board[last.to.r][last.to.c];
@@ -469,7 +441,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         return new Square((last.from.r + last.to.r) / 2, last.from.c);
     }
 
-    /** Nước đi hợp lệ của quân tại sq, tính trên máy */
     private List<Square> localMoves(OnlineUiState s, Square sq) {
         try {
             ChessEngine engine = new ChessEngine();
@@ -480,10 +451,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         }
     }
 
-    /**
-     * Hiện nước đi lên bàn cờ ngay, không chờ server (server vẫn kiểm tra, sai thì hoàn tác ở InvalidMove).
-     * Nước phong cấp vẫn chờ server hỏi chọn quân.
-     */
     private void showMoveNow(OnlineUiState before, OnlineUiState next, Square from, Square to) {
         String piece = before.board[from.r][from.c];
         if (piece.endsWith("p") && (to.r == 0 || to.r == 7)) return;
@@ -491,7 +458,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         engine.loadPosition(before.board, before.turn, movedSeen.copy(), enPassantTarget(before.board, before.turn, before.lastMove));
         String captured = before.board[to.r][to.c];
         try {
-            // engine trên máy không chấp nhận -> không hiện trước, chờ server trả lời
             if (!engine.movePiece(from.r, from.c, to.r, to.c).valid) return;
         } catch (RuntimeException ex) {
             return;
@@ -510,7 +476,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         optimisticMove = null;
     }
 
-    /** Ghi nhận Vua/Xe đã rời ô gốc (dùng cho nhập thành) */
     private void trackMoved(String[][] b) {
         if (b == null) return;
         if (!"wk".equals(b[7][4])) movedSeen.wk = true;
@@ -542,7 +507,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
             showMoveNow(s, next, s.selected, sq);
         } else if (piece.length() == 2 && piece.charAt(0) == my) {
             next.selected = sq;
-            // tô gợi ý ngay bằng engine trên máy (cùng luật với server), server trả lời sau sẽ ghi đè
             next.hints = localMoves(s, sq);
             state.setValue(next);
             pendingValidMoves++;
@@ -564,12 +528,10 @@ public class OnlineGameViewModel extends AndroidViewModel {
         state.setValue(s);
     }
 
-    /** Đầu hàng: server xử thua mình và báo kết quả cho cả hai */
     public void resign() {
         if (current().status == OnlineStatus.PLAYING) client.resign();
     }
 
-    /** Gửi lời xin hoà cho đối thủ */
     public void offerDraw() {
         OnlineUiState s = current();
         if (s.status != OnlineStatus.PLAYING || s.drawPending) return;
@@ -580,7 +542,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         state.setValue(next);
     }
 
-    /** Trả lời lời xin hoà của đối thủ */
     public void respondDraw(boolean accept) {
         OnlineUiState s = current();
         if (!s.drawOffered) return;
@@ -590,7 +551,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         state.setValue(next);
     }
 
-    /** Mời đối thủ vừa đấu đánh thêm ván nữa (đổi màu quân) */
     public void offerRematch() {
         OnlineUiState s = current();
         if (s.status != OnlineStatus.ENDED || s.rematchPending) return;
@@ -605,7 +565,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         state.setValue(next);
     }
 
-    /** Trả lời lời mời đấu lại của đối thủ */
     public void respondRematch(boolean accept) {
         OnlineUiState s = current();
         if (!s.rematchOffered) return;
@@ -615,7 +574,6 @@ public class OnlineGameViewModel extends AndroidViewModel {
         state.setValue(next);
     }
 
-    /** Ghép trận mới */
     public void playAgain() {
         handler.removeCallbacks(rejoinTimeout);
         client.disconnect();

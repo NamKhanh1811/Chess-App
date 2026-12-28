@@ -77,7 +77,7 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        renderSavedGame(); // vừa chơi xong / thoát giữa ván thì cập nhật lại thẻ "Tiếp tục"
+        renderSavedGame();
     }
 
     private void renderSavedGame() {

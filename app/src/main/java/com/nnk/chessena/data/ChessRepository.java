@@ -27,12 +27,8 @@ import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Response;
 
-/**
- * Mọi lời gọi server đi qua đây. Kết quả trả về qua [Callback] trên luồng chính (Retrofit enqueue).
- */
 public class ChessRepository {
 
-    /** Kết quả bất đồng bộ: thành công (data) hoặc lỗi (thông báo tiếng Việt). */
     public interface Callback<T> {
         void onSuccess(T data);
 
@@ -53,7 +49,6 @@ public class ChessRepository {
         this.session = session;
     }
 
-    /** Lưu token + tên người dùng mà server trả về (dùng chung cho đăng nhập và đăng ký). */
     private UserDto saveSession(LoginResponse res) {
         session.save(res.token, res.user.username);
         return res.user;
@@ -63,7 +58,6 @@ public class ChessRepository {
         execute(api.login(new LoginRequest(username.trim(), password)), this::saveSession, cb);
     }
 
-    /** Đăng ký xong server trả luôn token, nên người dùng được đăng nhập ngay. */
     public void register(RegisterRequest req, Callback<UserDto> cb) {
         execute(api.register(req), this::saveSession, cb);
     }
@@ -144,12 +138,10 @@ public class ChessRepository {
                 if (body.length() > 200) body = body.substring(0, 200);
             }
         } catch (IOException ignored) {
-            // không đọc được nội dung lỗi – dùng thông báo mặc định
         }
         String serverMsg = messageFrom(body);
         String msg;
         if (serverMsg != null) {
-            // server trả {"message": "..."} (tiếng Việt), vd "Tên đăng nhập đã có người dùng"
             msg = serverMsg;
         } else if (code == 401 || code == 403) {
             msg = ChessenaApp.text(R.string.error_unauthorized);
@@ -160,7 +152,6 @@ public class ChessRepository {
         return msg;
     }
 
-    /** Lấy trường "message" trong nội dung lỗi JSON của server, null nếu không có */
     private static String messageFrom(String body) {
         if (body == null || !body.trim().startsWith("{")) return null;
         try {

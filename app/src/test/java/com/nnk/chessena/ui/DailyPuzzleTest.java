@@ -11,7 +11,6 @@ import org.junit.Test;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Câu đố hằng ngày và chuỗi ngày giải liên tiếp. */
 public class DailyPuzzleTest {
 
     @Test
@@ -29,16 +28,16 @@ public class DailyPuzzleTest {
 
     @Test
     public void streakContinuesOnlyOnConsecutiveDays() {
-        assertEquals(1, PuzzleProgressStore.nextStreak(Long.MIN_VALUE, 0, 100)); // lần đầu
-        assertEquals(4, PuzzleProgressStore.nextStreak(99, 3, 100));             // hôm qua có giải
-        assertEquals(1, PuzzleProgressStore.nextStreak(97, 3, 100));             // bỏ ngày → làm lại
-        assertEquals(3, PuzzleProgressStore.nextStreak(100, 3, 100));            // giải lại trong ngày
+        assertEquals(1, PuzzleProgressStore.nextStreak(Long.MIN_VALUE, 0, 100));
+        assertEquals(4, PuzzleProgressStore.nextStreak(99, 3, 100));
+        assertEquals(1, PuzzleProgressStore.nextStreak(97, 3, 100));
+        assertEquals(3, PuzzleProgressStore.nextStreak(100, 3, 100));
     }
 
     @Test
     public void visibleStreakResetsAfterMissedDay() {
         assertEquals(3, PuzzleProgressStore.visibleStreak(100, 3, 100));
-        assertEquals(3, PuzzleProgressStore.visibleStreak(99, 3, 100)); // hôm nay chưa giải nhưng chuỗi còn
+        assertEquals(3, PuzzleProgressStore.visibleStreak(99, 3, 100));
         assertEquals(0, PuzzleProgressStore.visibleStreak(98, 3, 100));
     }
 }

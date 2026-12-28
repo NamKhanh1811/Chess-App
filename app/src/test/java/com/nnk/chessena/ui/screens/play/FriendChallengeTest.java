@@ -5,7 +5,6 @@ import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
 
-/** Kiểm tra tên bạn bè khi thách đấu trực tuyến. */
 public class FriendChallengeTest {
 
     @Test

@@ -5,18 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Engine cờ vua theo luật chuẩn (FIDE):
- *  - nước đi hợp lệ: không được để Vua của mình bị chiếu;
- *  - chiếu hết (thắng), hết nước đi mà không bị chiếu = pat (hoà);
- *  - bắt Tốt qua đường (en passant), phong cấp, nhập thành đúng luật
- *    (Vua không đang bị chiếu, không đi qua / vào ô bị tấn công);
- *  - hoà: không đủ lực lượng chiếu hết, luật 50 nước, lặp lại thế cờ 3 lần.
- *
- * Cách biểu diễn bàn cờ:
- *   board[row][col] là String 2 ký tự: màu ('w'/'b') + loại quân ('p','r','n','b','q','k'),
- *   ô trống là "__". Hàng 0 là phía quân Đen, hàng 7 là phía quân Trắng.
- */
 public class ChessEngine {
 
     public static final String EMPTY = "__";
@@ -45,7 +33,6 @@ public class ChessEngine {
     private static final String FILES = "abcdefgh";
     private static final String RANKS = "87654321";
 
-    /** Luật 50 nước: 100 nửa nước không ăn quân và không đi Tốt thì hoà. */
     private static final int FIFTY_MOVE_HALFMOVES = 100;
 
     public static String[][] initialBoard() {
@@ -62,19 +49,14 @@ public class ChessEngine {
     private char turn = 'w';
     private MovedFlags moved = new MovedFlags();
     private final List<MoveRecord> moveHistory = new ArrayList<>();
-    /** Quân Trắng đã bị ăn */
     private final List<String> whiteLost = new ArrayList<>();
-    /** Quân Đen đã bị ăn */
     private final List<String> blackLost = new ArrayList<>();
 
     private Square pendingPromotion = null;
     private GameOver gameOver = null;
 
-    /** Ô "bắt qua đường": ô Tốt vừa đi 2 ô đã bước qua (null nếu nước trước không phải Tốt đi 2 ô). */
     private Square enPassant = null;
-    /** Số nửa nước từ lần ăn quân / đi Tốt gần nhất (cho luật 50 nước). */
     private int halfmoveClock = 0;
-    /** Số lần mỗi thế cờ đã xuất hiện (cho luật lặp lại 3 lần). */
     private final Map<String, Integer> positionCounts = new HashMap<>();
 
     public ChessEngine() {
@@ -112,7 +94,6 @@ public class ChessEngine {
         recordPosition();
     }
 
-    /** Dùng cho Puzzle: nạp một thế cờ bất kì (mặc định coi như Vua/Xe đã di chuyển – không nhập thành). */
     public void loadPosition(String[][] rows, char sideToMove) {
         loadPosition(rows, sideToMove, new MovedFlags(true, true, true, true, true, true));
     }
@@ -121,7 +102,6 @@ public class ChessEngine {
         loadPosition(rows, sideToMove, movedFlags, null);
     }
 
-    /** Như trên, kèm ô bắt Tốt qua đường (ô mà Tốt đối phương vừa đi 2 ô bước qua), null nếu không có. */
     public void loadPosition(String[][] rows, char sideToMove, MovedFlags movedFlags, Square enPassantTarget) {
         clearState();
         board = deepCopy(rows);
@@ -155,13 +135,7 @@ public class ChessEngine {
         return color == 'w' ? 'b' : 'w';
     }
 
-    // ------------------------------------------------------------------
-    //  Ô bị tấn công / chiếu
-    // ------------------------------------------------------------------
-
-    /** Ô (r,c) có đang bị quân màu [by] tấn công không (quét từ ô ra, không sinh nước đi). */
     public boolean isSquareAttacked(int r, int c, char by) {
-        // Tốt: Tốt Trắng ở hàng r+1 ăn chéo lên (r), Tốt Đen ở hàng r-1 ăn chéo xuống
         int pawnRow = by == 'w' ? r + 1 : r - 1;
         if (isPiece(pawnRow, c - 1, by, 'p') || isPiece(pawnRow, c + 1, by, 'p')) return true;
         for (int[] j : KNIGHT_JUMPS) {
@@ -179,7 +153,6 @@ public class ChessEngine {
         return false;
     }
 
-    /** Đi từ (r,c) theo hướng (dr,dc), quân đầu tiên gặp có phải [slider] hoặc Hậu của màu [by] không. */
     private boolean rayHits(int r, int c, int dr, int dc, char by, char slider) {
         int row = r + dr;
         int col = c + dc;
@@ -194,7 +167,6 @@ public class ChessEngine {
         return false;
     }
 
-    /** Vua màu [color] có đang bị chiếu không. */
     public boolean isKingUnderAttack(char color) {
         Square king = kingSquare(color);
         return king != null && isSquareAttacked(king.r, king.c, opposite(color));
@@ -210,9 +182,6 @@ public class ChessEngine {
         return null;
     }
 
-    // ------------------------------------------------------------------
-    //  Sinh nước đi
-    // ------------------------------------------------------------------
     private void addRay(List<Square> moves, int r, int c, int dr, int dc, boolean repeat, char color) {
         int row = r + dr;
         int col = c + dc;
@@ -229,10 +198,6 @@ public class ChessEngine {
         }
     }
 
-    /**
-     * Nước đi "giả hợp lệ": đúng cách đi của quân nhưng CHƯA kiểm tra Vua có bị chiếu không
-     * và chưa có nhập thành. Có tính bắt Tốt qua đường (khi quân đó thuộc bên đang tới lượt).
-     */
     private List<Square> pseudoMoves(String piece, int r, int c) {
         List<Square> moves = new ArrayList<>(28);
         if (piece == null || piece.length() < 2 || piece.equals(EMPTY) || !inBounds(r, c)) return moves;
@@ -289,7 +254,6 @@ public class ChessEngine {
         return moves;
     }
 
-    /** Số nước giả hợp lệ của một quân – nhanh hơn getMoves, dùng cho đánh giá "độ cơ động" của AI. */
     int pseudoMobility(String piece, int r, int c) {
         if (piece == null || piece.length() < 2 || piece.equals(EMPTY) || !inBounds(r, c)) return 0;
         char color = piece.charAt(0);
@@ -329,7 +293,6 @@ public class ChessEngine {
         }
     }
 
-    /** Đếm số ô quân trượt đi được theo các hướng [dirs] mà không tạo danh sách (giống addRay). */
     private int countRays(int r, int c, int[][] dirs, boolean repeat, char color) {
         int n = 0;
         for (int[] d : dirs) {
@@ -351,15 +314,10 @@ public class ChessEngine {
         return n;
     }
 
-    /**
-     * Thử đi (fr,fc)->(tr,tc) rồi xem Vua màu [color] có bị chiếu không, sau đó trả bàn cờ về như cũ.
-     * [kingSq] là ô Vua hiện tại (null nếu không có Vua); nếu chính Vua đi thì dùng ô đến.
-     */
     private boolean leavesKingInCheck(int fr, int fc, int tr, int tc, char color, Square kingSq) {
         return leavesKingInCheckAt(fr, fc, tr, tc, color, kingSq == null ? -1 : kingSq.r, kingSq == null ? -1 : kingSq.c);
     }
 
-    /** Như trên nhưng ô Vua truyền bằng số (kr < 0 = không có Vua) – không tạo đối tượng. */
     private boolean leavesKingInCheckAt(int fr, int fc, int tr, int tc, char color, int kingRow, int kingCol) {
         String piece = board[fr][fc];
         String target = board[tr][tc];
@@ -372,7 +330,7 @@ public class ChessEngine {
             kr = kingRow;
             kc = kingCol;
         } else {
-            return false; // không có Vua (thế cờ minh hoạ) -> không thể bị chiếu
+            return false;
         }
 
         boolean enPassantCapture = piece.charAt(1) == 'p' && fc != tc && target.equals(EMPTY);
@@ -392,7 +350,6 @@ public class ChessEngine {
         return attacked;
     }
 
-    /** Điều kiện nhập thành của bên có Vua ở hàng [row] (hàng 7 = Trắng, hàng 0 = Đen). */
     public boolean canCastle(int row, CastleSide side) {
         char color;
         if (row == 7) color = 'w';
@@ -428,7 +385,7 @@ public class ChessEngine {
         char color = piece.charAt(0);
         for (Square to : pseudo) {
             String target = board[to.r][to.c];
-            if (!target.equals(EMPTY) && target.charAt(1) == 'k') continue; // Vua không bao giờ bị ăn
+            if (!target.equals(EMPTY) && target.charAt(1) == 'k') continue;
             if (!leavesKingInCheck(r, c, to.r, to.c, color, kingSq)) moves.add(to);
         }
         if (piece.charAt(1) == 'k' && c == 4) {
@@ -438,13 +395,11 @@ public class ChessEngine {
         return moves;
     }
 
-    /** Các ô quân [piece] đang đứng ở (r,c) có thể đi tới (đã loại nước để Vua bị chiếu). */
     public List<Square> getMoves(String piece, int r, int c) {
         if (piece == null || piece.length() < 2 || piece.equals(EMPTY) || !inBounds(r, c)) return new ArrayList<>();
         return legalMoves(piece, r, c, kingSquare(piece.charAt(0)));
     }
 
-    /** Nước đi hợp lệ của quân tại (r,c) – chỉ khi đến lượt màu đó. */
     public List<Square> legalMovesFrom(int r, int c) {
         if (!inBounds(r, c) || gameOver != null || pendingPromotion != null) return new ArrayList<>();
         String piece = board[r][c];
@@ -452,7 +407,6 @@ public class ChessEngine {
         return getMoves(piece, r, c);
     }
 
-    /** Mọi nước đi hợp lệ của bên [color]. */
     public List<Move> allMovesFor(char color) {
         List<Move> res = new ArrayList<>(40);
         Square king = kingSquare(color);
@@ -467,7 +421,6 @@ public class ChessEngine {
         return res;
     }
 
-    /** Bên [color] còn nước đi hợp lệ nào không (dừng ngay khi tìm thấy một nước). */
     public boolean hasLegalMove(char color) {
         Square king = kingSquare(color);
         for (int r = 0; r < 8; r++) {
@@ -481,28 +434,20 @@ public class ChessEngine {
                 }
             }
         }
-        return false; // nhập thành chỉ hợp lệ khi Vua còn nước đi khác nên không cần xét
+        return false;
     }
 
-    // ------------------------------------------------------------------
-    //  Thực hiện nước đi
-    // ------------------------------------------------------------------
-
-    /**
-     * Cập nhật bàn cờ, cờ nhập thành và ô bắt qua đường cho một nước đã được kiểm tra hợp lệ.
-     * Không đổi lượt, không ghi lịch sử, không phong cấp. Trả về quân bị ăn ("__" nếu không có).
-     */
     private String applyMoveCore(int fr, int fc, int tr, int tc) {
         String piece = board[fr][fc];
         String captured = board[tr][tc];
         char color = piece.charAt(0);
         char type = piece.charAt(1);
 
-        if (type == 'p' && fc != tc && captured.equals(EMPTY)) { // bắt Tốt qua đường
+        if (type == 'p' && fc != tc && captured.equals(EMPTY)) {
             captured = board[fr][tc];
             board[fr][tc] = EMPTY;
         }
-        if (type == 'k' && Math.abs(tc - fc) == 2) { // nhập thành: dời Xe
+        if (type == 'k' && Math.abs(tc - fc) == 2) {
             if (tc == 6) {
                 board[tr][5] = board[tr][7];
                 board[tr][7] = EMPTY;
@@ -518,7 +463,6 @@ public class ChessEngine {
             if (color == 'w') moved.wk = true;
             else moved.bk = true;
         }
-        // Xe rời ô gốc, hoặc bị ăn ngay tại ô gốc -> mất quyền nhập thành phía đó
         if (fr == 7 && fc == 0 || tr == 7 && tc == 0) moved.wr1 = true;
         if (fr == 7 && fc == 7 || tr == 7 && tc == 7) moved.wr2 = true;
         if (fr == 0 && fc == 0 || tr == 0 && tc == 0) moved.br1 = true;
@@ -558,7 +502,6 @@ public class ChessEngine {
         halfmoveClock = (piece.charAt(1) == 'p' || !captured.equals(EMPTY)) ? 0 : halfmoveClock + 1;
         turn = opposite(mover);
 
-        // Tốt tới hàng cuối: chờ người chơi chọn quân (promote()) rồi mới xét chiếu / chiếu hết
         if (isPromotionMove(piece, toRow)) {
             pendingPromotion = new Square(toRow, toCol);
             return new MoveResult(true, captured, notation, castle, pendingPromotion, null);
@@ -568,7 +511,6 @@ public class ChessEngine {
         return new MoveResult(true, captured, lastNotation(), castle, null, gameOver);
     }
 
-    /** Port từ promote(newPiece): newPiece là 'q','r','b','n'. */
     public boolean promote(char newPiece) {
         Square pos = pendingPromotion;
         if (pos == null) return false;
@@ -588,10 +530,6 @@ public class ChessEngine {
         return moveHistory.get(moveHistory.size() - 1).notation;
     }
 
-    /**
-     * Gọi sau khi nước đi (và phong cấp nếu có) đã xong, [turn] đã là bên tiếp theo.
-     * Xét chiếu hết / pat / các kiểu hoà và thêm "+" hoặc "#" vào ký hiệu nước đi.
-     */
     private void finishMove(char mover) {
         int occurrences = recordPosition();
         boolean inCheck = isKingUnderAttack(turn);
@@ -621,16 +559,10 @@ public class ChessEngine {
         }
     }
 
-    /** Hết giờ / đầu hàng – kết thúc ván từ bên ngoài. */
     public void endGame(char winner, GameOver.Reason reason) {
         gameOver = new GameOver(winner, reason);
     }
 
-    // ------------------------------------------------------------------
-    //  Luật hoà
-    // ------------------------------------------------------------------
-
-    /** Không bên nào còn đủ quân để chiếu hết: K-K, K+Mã/Tượng-K, hoặc chỉ còn Tượng cùng màu ô. */
     private boolean insufficientMaterial() {
         int minors = 0;
         boolean onlyBishops = true;
@@ -657,7 +589,6 @@ public class ChessEngine {
         return onlyBishops && sameBishopColor;
     }
 
-    /** Khoá nhận dạng thế cờ: quân + bên đi + quyền nhập thành + ô bắt qua đường (nếu thật sự bắt được). */
     private String positionKey() {
         StringBuilder sb = new StringBuilder(96);
         for (String[] row : board) {
@@ -689,7 +620,6 @@ public class ChessEngine {
         return false;
     }
 
-    /** Ghi nhận thế cờ hiện tại, trả về số lần nó đã xuất hiện. */
     private int recordPosition() {
         String key = positionKey();
         Integer old = positionCounts.get(key);
@@ -698,9 +628,6 @@ public class ChessEngine {
         return n;
     }
 
-    // ------------------------------------------------------------------
-    //  Dùng cho AI: applyMoveSilent + snapshot
-    // ------------------------------------------------------------------
     private static final class Snapshot {
         final String[][] board;
         final MovedFlags moved;
@@ -730,12 +657,10 @@ public class ChessEngine {
         enPassant = s.enPassant;
     }
 
-    /** Đi quân "im lặng" (không lịch sử, không âm thanh), tự động phong Hậu. */
     void applyMoveSilent(int fromRow, int fromCol, int toRow, int toCol) {
         applyMoveSilent(fromRow, fromCol, toRow, toCol, 'q');
     }
 
-    /** Như trên nhưng chọn quân phong cấp ('q','r','b','n') – dùng cho test perft. */
     void applyMoveSilent(int fromRow, int fromCol, int toRow, int toCol, char promoteTo) {
         String piece = board[fromRow][fromCol];
         applyMoveCore(fromRow, fromCol, toRow, toCol);
@@ -743,13 +668,9 @@ public class ChessEngine {
         turn = opposite(turn);
     }
 
-    // ------------------------------------------------------------------
-    //  Sinh nước hợp lệ không tạo đối tượng (dùng cho AI)
-    // ------------------------------------------------------------------
-    private final int[] oneMove = new int[256]; // đủ chỗ cho mọi nước của một quân
+    private final int[] oneMove = new int[256];
     private int[][] moveBuffers = new int[8][];
 
-    /** Hai nước "killer" cho mỗi tầng: nước yên lặng vừa gây cắt tỉa beta, được thử sớm ở nhánh anh em. */
     private int[] killers = new int[16];
 
     int killer(int ply, int slot) {
@@ -765,7 +686,6 @@ public class ChessEngine {
         killers[ply * 2] = code;
     }
 
-    /** Bộ đệm nước đi riêng cho mỗi tầng tìm kiếm [ply] (tránh cấp phát mới ở mỗi nút). */
     int[] moveBuffer(int ply) {
         if (ply >= moveBuffers.length) moveBuffers = java.util.Arrays.copyOf(moveBuffers, ply + 4);
         int[] b = moveBuffers[ply];
@@ -776,13 +696,12 @@ public class ChessEngine {
         return b;
     }
 
-    /** Bên đang tới lượt còn nước đi hợp lệ nào không (không cấp phát). */
     boolean hasLegalMoveFast() {
         return genLegal(oneMove, true) > 0;
     }
 
     private int emitLegal(int[] buf, int n, int fr, int fc, int tr, int tc, char color, int kr, int kc) {
-        if (board[tr][tc].charAt(1) == 'k') return n; // Vua không bao giờ bị ăn
+        if (board[tr][tc].charAt(1) == 'k') return n;
         if (leavesKingInCheckAt(fr, fc, tr, tc, color, kr, kc)) return n;
         buf[n] = (fr << 9) | (fc << 6) | (tr << 3) | tc;
         return n + 1;
@@ -808,11 +727,6 @@ public class ChessEngine {
         return n;
     }
 
-    /**
-     * Ghi mọi nước hợp lệ của bên đang tới lượt vào [buf], mỗi nước một số nguyên
-     * (fr&lt;&lt;9 | fc&lt;&lt;6 | tr&lt;&lt;3 | tc); trả về số nước. Cùng tập nước với allMovesFor(turn)
-     * (phong cấp chỉ có một nước tới ô đó). [firstOnly] = dừng ngay khi có nước đầu tiên.
-     */
     int genLegal(int[] buf, boolean firstOnly) {
         final char color = turn;
         int kr = -1;
@@ -890,9 +804,6 @@ public class ChessEngine {
         return n;
     }
 
-    // ------------------------------------------------------------------
-    //  Đi / hoàn tác nước đi tại chỗ (make/unmake) – không sao chép bàn cờ, dùng cho AI
-    // ------------------------------------------------------------------
     private String[] undoPiece = new String[64];
     private String[] undoTarget = new String[64];
     private String[] undoEpPawn = new String[64];
@@ -913,7 +824,6 @@ public class ChessEngine {
         moved.br2 = (f & 32) != 0;
     }
 
-    /** Đi nước (fr,fc)->(tr,tc) (tự phong Hậu) và đổi lượt; hoàn tác bằng unmakeMove(). */
     void makeMove(int fr, int fc, int tr, int tc) {
         if (undoTop == undoPiece.length) {
             int n = undoTop * 2;
@@ -935,7 +845,6 @@ public class ChessEngine {
         turn = opposite(turn);
     }
 
-    /** Hoàn tác nước đi gần nhất của makeMove(). */
     void unmakeMove() {
         int i = --undoTop;
         int info = undoInfo[i];
@@ -944,7 +853,7 @@ public class ChessEngine {
         int tr = (info >> 12) & 7;
         int tc = (info >> 15) & 7;
         String piece = undoPiece[i];
-        if (piece.charAt(1) == 'k' && Math.abs(tc - fc) == 2) { // trả Xe về chỗ cũ khi hoàn tác nhập thành
+        if (piece.charAt(1) == 'k' && Math.abs(tc - fc) == 2) {
             if (tc == 6) {
                 board[tr][7] = board[tr][5];
                 board[tr][5] = EMPTY;
@@ -962,7 +871,6 @@ public class ChessEngine {
         undoEpPawn[i] = null;
     }
 
-    /** Bản sao độc lập để AI tính toán trên luồng nền mà không đụng vào ván đang hiển thị. */
     public ChessEngine copyForSearch() {
         ChessEngine e = new ChessEngine();
         e.board = deepCopy(board);
@@ -972,17 +880,12 @@ public class ChessEngine {
         return e;
     }
 
-    // ------------------------------------------------------------------
-    //  Ký hiệu nước đi
-    // ------------------------------------------------------------------
-
-    /** Ký hiệu đầy đủ (có phân biệt khi hai quân cùng loại cùng đi được tới một ô): "Nbd7", "exd6"... */
     private String notationFor(int fromRow, int fromCol, int toRow, int toCol, String piece) {
         char type = piece.charAt(1);
         if (type == 'k' && Math.abs(toCol - fromCol) == 2) return toCol == 6 ? "O-O" : "O-O-O";
 
         boolean capture = !board[toRow][toCol].equals(EMPTY)
-                || (type == 'p' && fromCol != toCol); // bắt qua đường: Tốt đi chéo vào ô trống
+                || (type == 'p' && fromCol != toCol);
         StringBuilder sb = new StringBuilder();
         if (type == 'p') {
             if (capture) sb.append(FILES.charAt(fromCol));
@@ -1015,7 +918,6 @@ public class ChessEngine {
         return sb.toString();
     }
 
-    /** Ký hiệu đơn giản không phân biệt: "e4", "Nf3", 'x' khi ăn quân, O-O khi nhập thành. */
     public static String toChessNotation(int fromRow, int fromCol, int toRow, int toCol, String piece, String captured) {
         if (piece.charAt(1) == 'k' && Math.abs(toCol - fromCol) == 2) return toCol == 6 ? "O-O" : "O-O-O";
         String to = squareName(toRow, toCol);

@@ -17,7 +17,6 @@ public class User {
     @Column(unique=true, nullable=false)
     private String email;
 
-    /** Mã băm BCrypt: không bao giờ gửi ra JSON hay ghi vào log */
     @Column(nullable=false)
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @ToString.Exclude

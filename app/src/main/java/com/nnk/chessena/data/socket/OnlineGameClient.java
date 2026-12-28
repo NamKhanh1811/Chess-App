@@ -22,13 +22,6 @@ import java.util.List;
 import io.socket.client.IO;
 import io.socket.client.Socket;
 
-/**
- * Client Socket.IO nói chuyện với socket server (cổng 3001).
- * Tên event: joinGame, get_valid_moves, req_move, promote,
- * playerColor, startGame, waitingForOpponent, bothPlayersJoined, valid_moves,
- * move_broadcast, promotion_required, promotion_done, invalidMove, game_over, match_result, opponentLeft.
- * Sự kiện được chuyển về luồng chính trước khi gọi [Listener].
- */
 public class OnlineGameClient {
 
     public interface Listener {
@@ -49,7 +42,6 @@ public class OnlineGameClient {
         opts.auth = Collections.singletonMap("token", token);
         opts.reconnection = true;
         opts.forceNew = true;
-        // server miễn phí (Render) đang ngủ cần tới ~1 phút để dậy
         opts.timeout = 75_000;
         Socket s;
         try {
@@ -83,7 +75,6 @@ public class OnlineGameClient {
             try {
                 emit(new OnlineEvent.StartGame(toBoard(o.getJSONArray("board")), turnOf(o)));
             } catch (JSONException ignored) {
-                // gói tin sai định dạng – bỏ qua như bản Kotlin cũ
             }
         });
         s.on("waitingForOpponent", args -> emit(new OnlineEvent.WaitingForOpponent()));
@@ -216,7 +207,6 @@ public class OnlineGameClient {
         s.connect();
     }
 
-    /** Vào trận: minutes = 3/5/10 phút mỗi bên, friend = tên người muốn thách đấu (null = ghép ngẫu nhiên) */
     public void joinGame(int minutes, String friend) {
         if (socket == null) return;
         try {
@@ -247,7 +237,6 @@ public class OnlineGameClient {
         }
     }
 
-    /** Sau khi kết nối lại: xin vào lại ván đang dở (không ghép trận mới) */
     public void rejoinGame() {
         if (socket != null) socket.emit("rejoin_game");
     }
@@ -307,7 +296,6 @@ public class OnlineGameClient {
         return new OnlineEvent.Clock(o.optLong("w"), o.optLong("b"));
     }
 
-    /** Lỗi kết nối (socket.io trả tiếng Anh) -> câu tiếng Việt dễ hiểu */
     private static String connectErrorMessage(String msg) {
         if ("Invalid token".equals(msg) || "No token".equals(msg)) {
             return ChessenaApp.text(R.string.error_session_expired);
@@ -315,7 +303,6 @@ public class OnlineGameClient {
         return ChessenaApp.text(R.string.error_socket_unreachable);
     }
 
-    /** Lý do server từ chối nước đi (server gửi tiếng Anh) -> tiếng Việt */
     private static String invalidReason(String reason) {
         if ("Not your turn".equals(reason)) return ChessenaApp.text(R.string.move_not_your_turn);
         if ("Not your piece".equals(reason)) return ChessenaApp.text(R.string.move_not_your_piece);
@@ -332,7 +319,6 @@ public class OnlineGameClient {
         return t.isEmpty() ? 'w' : t.charAt(0);
     }
 
-    /** [Elo trước, Elo sau] hoặc null nếu thiếu */
     private static double[] eloPair(JSONObject o, String beforeKey, String afterKey) {
         if (!o.has(beforeKey) || o.isNull(beforeKey) || !o.has(afterKey) || o.isNull(afterKey)) return null;
         return new double[]{o.optDouble(beforeKey), o.optDouble(afterKey)};

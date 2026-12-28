@@ -4,16 +4,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Phân tích một ván đã chơi: với từng nước, so điểm nước đã đi với nước tốt nhất mà AI tìm được
- * (cùng độ sâu), rồi xếp loại nước đi. Thuần Java, không phụ thuộc Android nên test được trên JVM.
- */
 public final class GameAnalysis {
 
     private GameAnalysis() {
     }
 
-    /** Độ sâu mặc định khi phân tích (tương đương AI mức Khó) */
     public static final int DEFAULT_DEPTH = 3;
 
     public enum Quality {
@@ -23,7 +18,6 @@ public final class GameAnalysis {
         MISTAKE("?", "Sai lầm"),
         BLUNDER("??", "Sai lầm nghiêm trọng");
 
-        /** Ký hiệu gắn sau nước đi theo quy ước cờ vua */
         public final String symbol;
         public final String label;
 
@@ -33,15 +27,12 @@ public final class GameAnalysis {
         }
     }
 
-    /** Nhận xét cho một nước (ply = số thứ tự nửa nước, bắt đầu từ 1). */
     public static final class MoveNote {
         public final int ply;
         public final char color;
         public final String played;
         public final Quality quality;
-        /** Số điểm mất so với nước tốt nhất (1/100 con Tốt) */
         public final int loss;
-        /** Nước tốt nhất (ký hiệu cờ vua), null nếu nước đã đi chính là nước tốt nhất */
         public final String bestNotation;
 
         MoveNote(int ply, char color, String played, Quality quality, int loss, String bestNotation) {
@@ -55,14 +46,11 @@ public final class GameAnalysis {
     }
 
     public interface Listener {
-        /** Gọi sau mỗi nước đã phân tích xong (trên luồng đang chạy phân tích) */
         void onProgress(int done, int total);
 
-        /** true = dừng sớm (vd người dùng đã thoát màn hình) */
         boolean isCancelled();
     }
 
-    /** Xếp loại theo số điểm mất so với nước tốt nhất. */
     public static Quality classify(int loss, boolean sameAsBest) {
         if (sameAsBest || loss <= 0) return Quality.BEST;
         if (loss < 50) return Quality.GOOD;
@@ -71,10 +59,6 @@ public final class GameAnalysis {
         return Quality.BLUNDER;
     }
 
-    /**
-     * Phân tích chuỗi nước dạng UCI ("e2e4 e7e5 a7a8q"). Dừng ở nước không hợp lệ (dữ liệu hỏng)
-     * hoặc khi ván đã kết thúc.
-     */
     public static List<MoveNote> analyse(String uciMoves, int depth, Listener listener) {
         if (uciMoves == null || uciMoves.trim().isEmpty()) return Collections.emptyList();
         String[] moves = uciMoves.trim().split("\\s+");
@@ -92,7 +76,6 @@ public final class GameAnalysis {
             ChessAI.MoveScore score = ChessAI.scoreMove(engine, played, promo, depth);
             boolean same = score.best.from.equals(played.from) && score.best.to.equals(played.to);
             int loss = Math.max(0, score.bestScore - score.playedScore);
-            // đã thua chắc (bị chiếu hết dù đi nước nào) thì không trách nước đó
             if (ChessAI.isMateScore(score.bestScore) && score.bestScore < 0) loss = 0;
             String bestNotation = same ? null : notation(engine, score.best);
 
@@ -108,7 +91,6 @@ public final class GameAnalysis {
         return notes;
     }
 
-    /** Đếm số nước theo từng loại của một bên ('w' / 'b'). */
     public static int count(List<MoveNote> notes, char color, Quality quality) {
         int n = 0;
         for (MoveNote m : notes) if (m.color == color && m.quality == quality) n++;

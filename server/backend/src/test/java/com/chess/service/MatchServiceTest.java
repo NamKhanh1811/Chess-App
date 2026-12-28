@@ -20,7 +20,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Kiểm tra cách tính Elo và việc lưu lịch sử trận (không cần database: repository được giả lập). */
 class MatchServiceTest {
 
     private UserRepository users;
@@ -85,7 +84,7 @@ class MatchServiceTest {
         service.recordMatchAndUpdateElo(request("BLACK_WIN"));
 
         double gained = black.getElo() - 1200.0;
-        assertThat(gained).isGreaterThan(16.0).isLessThan(32.0); // thắng người mạnh hơn: được nhiều hơn 16
+        assertThat(gained).isGreaterThan(16.0).isLessThan(32.0);
         assertThat(white.getElo() + black.getElo()).isCloseTo(2800.0, org.assertj.core.data.Offset.offset(0.02));
     }
 

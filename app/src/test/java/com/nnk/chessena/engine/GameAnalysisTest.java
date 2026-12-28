@@ -8,7 +8,6 @@ import org.junit.Test;
 
 import java.util.List;
 
-/** Phân tích ván sau khi chơi. */
 public class GameAnalysisTest {
 
     @Test
@@ -30,7 +29,6 @@ public class GameAnalysisTest {
 
     @Test
     public void hangingQueenIsABlunder() {
-        // 1.e4 e5 2.Qh5 Nc6 3.Qxe5+?? Nxe5 – Hậu ăn Tốt được bảo vệ
         List<GameAnalysis.MoveNote> notes = GameAnalysis.analyse("e2e4 e7e5 d1h5 b8c6 h5e5 c6e5", 3, null);
         assertEquals(GameAnalysis.Quality.BLUNDER, notes.get(4).quality);
         assertEquals(GameAnalysis.Quality.BEST, notes.get(5).quality);

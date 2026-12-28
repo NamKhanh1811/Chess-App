@@ -16,7 +16,6 @@ public final class ApiClient {
     private ApiClient() {
     }
 
-    /** Trả về JWT hiện tại (hoặc null nếu chưa đăng nhập). */
     public interface TokenProvider {
         String getToken();
     }
@@ -35,7 +34,6 @@ public final class ApiClient {
         OkHttpClient client = new OkHttpClient.Builder()
                 .addInterceptor(auth)
                 .addInterceptor(logging)
-                // server miễn phí (Render) đang ngủ cần tới ~1 phút để dậy
                 .connectTimeout(30, TimeUnit.SECONDS)
                 .readTimeout(75, TimeUnit.SECONDS)
                 .build();

@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Mật khẩu (mã băm) không được lộ ra khi trả User về cho app. */
 class UserJsonTest {
 
     @Test

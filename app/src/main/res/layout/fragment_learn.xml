@@ -31,7 +31,6 @@
                 android:textAppearance="@style/TextAppearance.Chessena.Headline" />
         </LinearLayout>
 
-        <!-- 6 quân cờ để chọn (tạo trong LearnFragment) -->
         <LinearLayout
             android:id="@+id/lessons_row"
             android:layout_width="match_parent"

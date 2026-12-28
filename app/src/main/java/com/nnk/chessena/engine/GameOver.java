@@ -1,10 +1,8 @@
 package com.nnk.chessena.engine;
 
-/** Kết quả ván: [winner] là 'w', 'b' hoặc 'd' (hoà); [reason] là lý do kết thúc. */
 public final class GameOver {
     public static final char DRAW = 'd';
 
-    /** Lý do kết thúc ván – giao diện dựa vào đây để hiện câu thông báo theo ngôn ngữ đang chọn */
     public enum Reason {
         CHECKMATE, STALEMATE, INSUFFICIENT_MATERIAL, FIFTY_MOVES, REPETITION,
         RESIGN, TIMEOUT, AGREED_DRAW, NO_MOVES
@@ -12,7 +10,6 @@ public final class GameOver {
 
     public final char winner;
     public final Reason reason;
-    /** Mô tả ngắn bằng tiếng Việt (log / test); giao diện dùng [reason] */
     public final String message;
 
     public GameOver(char winner, Reason reason) {

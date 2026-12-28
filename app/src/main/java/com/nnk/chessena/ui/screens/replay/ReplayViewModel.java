@@ -15,10 +15,6 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Xem lại ván đã đấu: nhận chuỗi nước "e2e4 e7e5 ... a7a8q", cho engine đi lại một lượt
- * để có sẵn mọi thế cờ, sau đó chỉ việc chuyển qua lại giữa các thế cờ.
- */
 public class ReplayViewModel extends ViewModel {
 
     private final List<ReplayUiState> positions = new ArrayList<>();
@@ -34,7 +30,6 @@ public class ReplayViewModel extends ViewModel {
         return analysis;
     }
 
-    /** Phân tích cả ván trên luồng nền (chỉ chạy một lần), cập nhật tiến độ sau mỗi nước. */
     public void analyse() {
         if (analysis.getValue() != null || uciMoves == null) return;
         ReplayAnalysisState start = new ReplayAnalysisState();
@@ -79,16 +74,14 @@ public class ReplayViewModel extends ViewModel {
         return state;
     }
 
-    /** Gọi một lần khi mở màn hình (Activity tạo lại thì bỏ qua để giữ nước đang xem). */
     public void load(String uciMoves) {
         if (loaded) return;
         loaded = true;
         this.uciMoves = uciMoves;
         positions.addAll(buildPositions(uciMoves));
-        state.setValue(positions.get(positions.size() - 1)); // mở ra ở thế cờ cuối ván
+        state.setValue(positions.get(positions.size() - 1));
     }
 
-    /** Tách ra để test được trên JVM: mỗi phần tử là thế cờ sau i nước (i = 0..n). */
     public static List<ReplayUiState> buildPositions(String uciMoves) {
         List<ReplayUiState> list = new ArrayList<>();
         ChessEngine engine = new ChessEngine();
@@ -98,7 +91,7 @@ public class ReplayViewModel extends ViewModel {
                 if (uci.length() < 4) break;
                 Move m = Puzzles.parseUci(uci);
                 MoveResult r = engine.movePiece(m.from.r, m.from.c, m.to.r, m.to.c);
-                if (!r.valid) break; // dữ liệu hỏng: dừng ở nước hợp lệ cuối cùng
+                if (!r.valid) break;
                 if (r.promotionPos != null) engine.promote(uci.length() > 4 ? uci.charAt(4) : 'q');
                 list.add(snapshot(engine, list.size(), m));
             }

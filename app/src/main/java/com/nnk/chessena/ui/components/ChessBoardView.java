@@ -30,17 +30,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Bàn cờ vẽ bằng Canvas.
- * flipped = true khi người chơi cầm quân Đen (Đen ở phía dưới).
- */
 public class ChessBoardView extends View {
 
     public interface OnSquareClickListener {
         void onSquareClick(Square square);
     }
 
-    /** Ảnh quân cờ (wp.png, bk.png...). */
     private static final String[] PIECE_KEYS = {
             "wp", "wr", "wn", "wb", "wq", "wk",
             "bp", "br", "bn", "bb", "bq", "bk",
@@ -52,7 +47,6 @@ public class ChessBoardView extends View {
             R.drawable.piece_bb, R.drawable.piece_bq, R.drawable.piece_bk,
     };
 
-    /** Id ảnh của quân (vd "wq"), 0 nếu không có. */
     public static int pieceDrawable(String piece) {
         for (int i = 0; i < PIECE_KEYS.length; i++) {
             if (PIECE_KEYS[i].equals(piece)) return PIECE_IDS[i];
@@ -62,7 +56,6 @@ public class ChessBoardView extends View {
 
     private final Map<String, Bitmap> images = new HashMap<>();
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    // vầng đỏ ô Vua bị chiếu: tạo lại chỉ khi kích thước ô đổi, vị trí đặt bằng Matrix (không cấp phát trong onDraw)
     private RadialGradient checkShader;
     private float checkShaderSize = -1;
     private final Matrix checkMatrix = new Matrix();
@@ -97,8 +90,6 @@ public class ChessBoardView extends View {
         strokePaint.setStyle(Paint.Style.STROKE);
         setClickable(true);
     }
-
-    // ------------------------------ Setter ------------------------------
 
     public void setBoard(String[][] board) {
         this.board = board != null ? board : new String[0][];
@@ -148,11 +139,8 @@ public class ChessBoardView extends View {
         this.listener = listener;
     }
 
-    // ------------------------------ Kích thước ------------------------------
-
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        // Bàn cờ luôn vuông, rộng hết chiều ngang
         int w = MeasureSpec.getSize(widthMeasureSpec);
         setMeasuredDimension(w, w);
     }
@@ -180,8 +168,6 @@ public class ChessBoardView extends View {
         fillPaint.setColor(color);
         canvas.drawRect(left(c), top(r), left(c) + sq, top(r) + sq, fillPaint);
     }
-
-    // ------------------------------ Vẽ ------------------------------
 
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
@@ -216,7 +202,6 @@ public class ChessBoardView extends View {
         if (showCoordinates) {
             Paint.FontMetrics fm = textPaint.getFontMetrics();
             for (int i = 0; i < 8; i++) {
-                // số hàng ở cột trái, chữ cột ở hàng dưới (theo góc nhìn người chơi)
                 int r = flipped ? 7 - i : i;
                 int leftCol = flipped ? 7 : 0;
                 textPaint.setColor((r + leftCol) % 2 == 0 ? colors.dark : colors.light);
@@ -256,8 +241,6 @@ public class ChessBoardView extends View {
             }
         }
     }
-
-    // ------------------------------ Chạm ------------------------------
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {

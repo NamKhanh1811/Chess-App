@@ -32,12 +32,9 @@ import com.nnk.chessena.ui.theme.BoardColors;
 
 import java.util.Collections;
 
-/** Chơi trực tuyến qua Socket.IO: chờ ghép trận, chơi, hiện kết quả. */
 public class OnlineGameActivity extends BaseActivity {
 
-    /** Thời gian mỗi bên (phút) */
     public static final String EXTRA_MINUTES = "minutes";
-    /** Tên bạn bè được thách đấu, không có = ghép ngẫu nhiên */
     public static final String EXTRA_FRIEND = "friend";
 
     private OnlineGameViewModel vm;
@@ -68,7 +65,6 @@ public class OnlineGameActivity extends BaseActivity {
     private AlertDialog drawDialog;
     private AlertDialog rematchDialog;
 
-    /** Đếm ngược đồng hồ trên màn hình (thời gian thật do server quyết định) */
     private final Handler clockHandler = new Handler(Looper.getMainLooper());
     private final Runnable clockTick = new Runnable() {
         @Override
@@ -78,7 +74,6 @@ public class OnlineGameActivity extends BaseActivity {
                 long now = SystemClock.elapsedRealtime();
                 Integer w = s.secondsLeft('w', now);
                 Integer b = s.secondsLeft('b', now);
-                // chỉ vẽ lại khi số giây hiển thị thay đổi
                 if (w != null && b != null && (w != shownWhite || b != shownBlack)) renderPlayerBars(s);
             }
             clockHandler.postDelayed(this, 250);
@@ -284,7 +279,6 @@ public class OnlineGameActivity extends BaseActivity {
 
     private void renderRematchOffer(OnlineUiState s) {
         if (s.rematchOffered && rematchDialog == null) {
-            // đang mở hộp thoại kết quả thì đóng lại để hiện lời mời
             if (resultDialog != null) {
                 resultDialog.dismiss();
                 resultDialog = null;
@@ -355,11 +349,9 @@ public class OnlineGameActivity extends BaseActivity {
         if (s.resultTitle == null || vm.resultDismissed) return;
         String message = s.resultMessage != null ? s.resultMessage : "";
         if (resultDialog != null) {
-            // kết quả lưu Elo về sau – cập nhật nội dung hộp thoại đang mở
             resultDialog.setMessage(message);
             return;
         }
-        // đối thủ còn trong phòng thì mời đấu lại, không thì tìm ván mới
         boolean canRematch = !s.opponentGone;
         resultDialog = GameWidgets.showGameOverDialog(this, s.resultTitle, message,
                 canRematch ? getString(R.string.action_rematch) : getString(R.string.action_new_game),

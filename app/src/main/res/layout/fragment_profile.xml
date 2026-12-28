@@ -41,7 +41,6 @@
             app:tint="@color/text_primary" />
     </LinearLayout>
 
-    <!-- Chưa đăng nhập -->
     <LinearLayout
         android:id="@+id/panel_logged_out"
         android:layout_width="match_parent"
@@ -64,7 +63,6 @@
             android:text="@string/action_login" />
     </LinearLayout>
 
-    <!-- Đã đăng nhập -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/panel_logged_in"
         android:layout_width="match_parent"
@@ -173,7 +171,6 @@
                     layout="@layout/item_mini_stat" />
             </LinearLayout>
 
-            <!-- Biểu đồ Elo: chỉ hiện khi đã có ít nhất 1 ván -->
             <LinearLayout
                 android:id="@+id/section_elo_chart"
                 android:layout_width="match_parent"
@@ -236,7 +233,6 @@
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false" />
 
-            <!-- Lịch sử dài thì chỉ hiện vài ván gần nhất, bấm để xem thêm -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_more_history"
                 style="@style/Widget.Material3.Button.TextButton"

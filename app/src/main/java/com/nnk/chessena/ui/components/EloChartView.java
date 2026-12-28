@@ -18,10 +18,6 @@ import com.nnk.chessena.ui.theme.AppColors;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Biểu đồ đường Elo theo từng ván (tự vẽ bằng Canvas, không cần thư viện).
- * Trục dọc ghi Elo cao nhất / thấp nhất, chấm cuối là Elo hiện tại.
- */
 public class EloChartView extends View {
 
     private final List<Double> points = new ArrayList<>();
@@ -53,14 +49,13 @@ public class EloChartView extends View {
     public void setPoints(List<Double> values) {
         points.clear();
         points.addAll(values);
-        // tăng so với lúc đầu: xanh, giảm: đỏ
         lineColor = values.size() >= 2 && values.get(values.size() - 1) < values.get(0)
                 ? AppColors.DANGER : AppColors.PRIMARY;
         if (!values.isEmpty()) {
             setContentDescription(getContext().getString(R.string.elo_chart_desc, values.size() - 1,
                     Math.round(values.get(0)), Math.round(values.get(values.size() - 1))));
         }
-        fillPaint.setShader(null); // tạo lại gradient theo màu mới ở onDraw
+        fillPaint.setShader(null);
         invalidate();
     }
 
@@ -81,7 +76,7 @@ public class EloChartView extends View {
             min = Math.min(min, p);
             max = Math.max(max, p);
         }
-        if (max - min < 20) { // gần như không đổi: nới khoảng để đường không dính sát mép
+        if (max - min < 20) {
             double mid = (max + min) / 2;
             min = mid - 10;
             max = mid + 10;
@@ -97,7 +92,6 @@ public class EloChartView extends View {
         float bottom = getHeight() - getPaddingBottom() - pad;
         if (right <= left || bottom <= top) return;
 
-        // lưới + nhãn Elo cao nhất / thấp nhất
         canvas.drawLine(left, top, right, top, gridPaint);
         canvas.drawLine(left, bottom, right, bottom, gridPaint);
         canvas.drawText(maxLabel, getPaddingLeft(), top + textPaint.getTextSize() / 3, textPaint);

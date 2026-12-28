@@ -108,7 +108,6 @@
     <plurals name="home_resume_subtitle">
         <item quantity="other">%1$s • %2$d nước đã đi</item>
     </plurals>
-    <!-- dấu ? phải escape, nếu không Android hiểu là tham chiếu thuộc tính -->
     <string name="color_random_mark" translatable="false">\?</string>
     <string name="profile_elo_chart">Biến động Elo</string>
     <string name="elo_chart_desc">Biểu đồ Elo qua %1$d ván, từ %2$d đến %3$d</string>
@@ -133,7 +132,6 @@
     <string name="analysis_better">Nên đi: %1$s</string>
     <string name="analysis_hint">Bấm Phân tích để máy chấm từng nước đi</string>
 
-    <!-- Chuyển từ code Java sang (song ngữ) -->
     <string name="action_exit">Thoát</string>
     <string name="action_new_game">Ván mới</string>
     <string name="action_undo">Hoàn tác</string>

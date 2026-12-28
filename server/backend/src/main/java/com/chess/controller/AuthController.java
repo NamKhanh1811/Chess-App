@@ -29,10 +29,6 @@ public class AuthController {
         this.loginAttempts = loginAttempts;
     }
 
-    /**
-     * IP thật của client. Trên Render, proxy nối IP client vào CUỐI X-Forwarded-For
-     * (các giá trị phía trước do client tự gửi được nên không tin).
-     */
     static String clientIp(HttpServletRequest request) {
         String xff = request.getHeader("X-Forwarded-For");
         if (xff != null && !xff.isBlank()) {

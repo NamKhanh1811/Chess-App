@@ -6,7 +6,6 @@ import android.content.SharedPreferences;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-/** Lưu cài đặt bằng SharedPreferences, phát thay đổi qua LiveData. */
 public class SettingsStore {
     private static final String PREFS = "settings";
     private static final String THEME = "board_theme";

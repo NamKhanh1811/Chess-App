@@ -7,7 +7,6 @@ import android.os.Looper;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-/** Lưu token/username đăng nhập bằng SharedPreferences. */
 public class SessionStore {
     private static final String PREFS = "session";
     private static final String TOKEN = "token";
@@ -16,7 +15,6 @@ public class SessionStore {
     private final SharedPreferences prefs;
     private final MutableLiveData<Session> session;
 
-    /** Token đọc nhanh cho OkHttp interceptor (chạy trên luồng mạng). */
     private volatile String cachedToken;
 
     public SessionStore(Context context) {
@@ -26,7 +24,6 @@ public class SessionStore {
         session = new MutableLiveData<>(current);
     }
 
-    /** Theo dõi phiên đăng nhập (giao diện tự cập nhật khi đăng nhập/đăng xuất). */
     public LiveData<Session> getSession() {
         return session;
     }

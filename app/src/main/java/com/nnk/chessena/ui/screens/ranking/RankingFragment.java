@@ -61,7 +61,6 @@ public class RankingFragment extends Fragment {
         view.findViewById(R.id.btn_retry).setOnClickListener(v -> vm.load());
 
         ChessenaApp.from(requireContext()).getSession().getSession().observe(getViewLifecycleOwner(), (Session s) -> {
-            // vừa đăng nhập (không tính lần nhận phiên đầu tiên, lúc đó ViewModel đã tự tải)
             boolean justLoggedIn = sessionSeen && myUsername == null && s.username != null;
             sessionSeen = true;
             myUsername = s.username;
@@ -74,7 +73,6 @@ public class RankingFragment extends Fragment {
         });
     }
 
-    /** Mở lại tab Xếp hạng thì tải bảng mới (Elo có thể vừa thay đổi) */
     @Override
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
@@ -93,7 +91,6 @@ public class RankingFragment extends Fragment {
         if (showList) adapter.submit(state.items, myUsername);
     }
 
-    /** Một dòng trong bảng xếp hạng: huy chương/thứ hạng, avatar, tên, Elo. */
     static class RankingAdapter extends RecyclerView.Adapter<RankingAdapter.ViewHolder> {
         private static final int[] MEDALS = {0xFFFFD700, 0xFFC0C0C0, 0xFFCD7F32};
 
@@ -124,7 +121,6 @@ public class RankingFragment extends Fragment {
                 public boolean areContentsTheSame(int o, int n) {
                     RankingItem a = old.get(o);
                     RankingItem b = fresh.get(n);
-                    // vị trí quyết định huy chương / số thứ hạng nên đổi chỗ cũng phải vẽ lại
                     return o == n && Math.round(a.elo) == Math.round(b.elo)
                             && isMe(a, oldMe) == isMe(b, me);
                 }

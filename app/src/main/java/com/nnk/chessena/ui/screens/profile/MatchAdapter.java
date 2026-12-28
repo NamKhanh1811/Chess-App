@@ -20,7 +20,6 @@ import com.nnk.chessena.ui.theme.AppColors;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Danh sách lịch sử đấu trong màn Hồ sơ. */
 public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.ViewHolder> {
 
     private List<MatchItem> items = new ArrayList<>();
@@ -48,7 +47,6 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.ViewHolder> 
 
             @Override
             public boolean areContentsTheSame(int o, int n) {
-                // một ván đã lưu thì không đổi nữa; chỉ cần vẽ lại khi đổi người xem
                 return sameViewer;
             }
         });

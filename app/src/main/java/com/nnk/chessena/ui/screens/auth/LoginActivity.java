@@ -28,7 +28,6 @@ public class LoginActivity extends BaseActivity {
     private View btnLogin;
     private boolean finished = false;
 
-    /** Mở màn đăng ký; đăng ký xong là đã đăng nhập nên đóng luôn màn này. */
     private final ActivityResultLauncher<Intent> registerLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK) {

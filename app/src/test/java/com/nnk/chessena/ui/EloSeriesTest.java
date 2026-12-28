@@ -12,7 +12,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-/** Dữ liệu biểu đồ Elo trong màn Hồ sơ. */
 public class EloSeriesTest {
 
     private static MatchItem match(String white, String black, double wBefore, double wAfter,
@@ -34,10 +33,9 @@ public class EloSeriesTest {
 
     @Test
     public void pointsGoFromOldestToNewest_followingMyColor() {
-        // danh sách mới nhất đứng đầu, như server/ChessRepository trả về
         List<MatchItem> history = Arrays.asList(
-                match("other", "ME", 1300, 1310, 1216, 1206),  // ván 2: cầm Đen, thua
-                match("me", "other", 1200, 1216, 1300, 1284)); // ván 1: cầm Trắng, thắng
+                match("other", "ME", 1300, 1310, 1216, 1206),
+                match("me", "other", 1200, 1216, 1300, 1284));
 
         assertEquals(Arrays.asList(1200.0, 1216.0, 1206.0), ProfileViewModel.eloSeries(history, "me"));
     }

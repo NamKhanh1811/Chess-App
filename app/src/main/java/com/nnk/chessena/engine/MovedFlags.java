@@ -1,6 +1,5 @@
 package com.nnk.chessena.engine;
 
-/** Cờ "đã di chuyển" dùng cho nhập thành */
 public final class MovedFlags {
     public boolean wk, bk, wr1, wr2, br1, br2;
 

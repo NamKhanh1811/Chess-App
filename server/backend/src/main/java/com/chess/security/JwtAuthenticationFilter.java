@@ -1,6 +1,6 @@
 package com.chess.security;
 
-import com.chess.service.JwtService;  // 🔥 Quan trọng
+import com.chess.service.JwtService;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

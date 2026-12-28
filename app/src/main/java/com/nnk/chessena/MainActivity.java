@@ -17,10 +17,6 @@ import com.nnk.chessena.ui.screens.profile.ProfileViewModel;
 import com.nnk.chessena.ui.screens.puzzle.PuzzleListFragment;
 import com.nnk.chessena.ui.screens.ranking.RankingFragment;
 
-/**
- * Màn hình chính với thanh điều hướng dưới gồm 5 tab.
- * Mỗi tab là một Fragment; chuyển tab bằng show/hide nên trạng thái từng tab được giữ lại.
- */
 public class MainActivity extends BaseActivity {
 
     private static final int[] TAB_IDS = {
@@ -41,7 +37,6 @@ public class MainActivity extends BaseActivity {
         });
         if (savedInstanceState == null) showTab(R.id.nav_home);
 
-        // Đang ở tab khác mà bấm Back thì về Trang chủ, ở Trang chủ thì thoát app
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -56,14 +51,12 @@ public class MainActivity extends BaseActivity {
         });
     }
 
-    /** Quay lại từ màn khác (vd. vừa chơi online xong): tải lại Elo + lịch sử đấu */
     @Override
     protected void onRestart() {
         super.onRestart();
         new ViewModelProvider(this).get(ProfileViewModel.class).refresh();
     }
 
-    /** Chuyển sang tab [id] (dùng cho các lối tắt trên Trang chủ). */
     public void selectTab(int id) {
         bottomNav.setSelectedItemId(id);
     }

@@ -29,18 +29,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/** Xem lại một ván online trong Lịch sử đấu, đi tới / lùi từng nước. */
 public class ReplayActivity extends BaseActivity {
     public static final String EXTRA_MOVES = "moves";
     public static final String EXTRA_WHITE = "white";
     public static final String EXTRA_BLACK = "black";
     public static final String EXTRA_RESULT = "result";
     public static final String EXTRA_REASON = "reason";
-    /** 'b' nếu người xem cầm Đen (lật bàn cho đúng phía mình) */
     public static final String EXTRA_MY_COLOR = "my_color";
-    /** Dòng kết quả có sẵn (ván offline), dùng thay cho EXTRA_RESULT + EXTRA_REASON */
     public static final String EXTRA_RESULT_TEXT = "result_text";
-    /** true = bắt đầu phân tích ngay khi mở */
     public static final String EXTRA_AUTO_ANALYSE = "auto_analyse";
 
     private ReplayViewModel vm;
@@ -148,7 +144,6 @@ public class ReplayActivity extends BaseActivity {
         renderAnalysis(s);
     }
 
-    /** Thêm ký hiệu ?? / ? / ?! vào danh sách nước sau khi đã phân tích. */
     private List<MoveRecord> annotated(List<MoveRecord> moves) {
         if (analysis == null || !analysis.finished) return moves;
         List<MoveRecord> out = new ArrayList<>(moves.size());
@@ -200,7 +195,7 @@ public class ReplayActivity extends BaseActivity {
             case BLUNDER:
                 return AppColors.DANGER;
             case MISTAKE:
-                return 0xFFE8913A; // cam
+                return 0xFFE8913A;
             case INACCURACY:
                 return AppColors.GOLD;
             case BEST:
@@ -227,7 +222,6 @@ public class ReplayActivity extends BaseActivity {
                 color == 'w' ? whiteAdv : -whiteAdv);
     }
 
-    /** "Trắng thắng • Chiếu hết" */
     private String resultText(String result, String reason) {
         String r = result != null ? result.toUpperCase(Locale.ROOT) : "";
         String who;

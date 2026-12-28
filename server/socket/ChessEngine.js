@@ -1,12 +1,3 @@
-// ChessEngine.js – luật cờ vua chuẩn (FIDE), cùng logic với app (engine/ChessEngine.java):
-//  - nước đi hợp lệ: không được để Vua của mình bị chiếu, Vua không bao giờ bị ăn;
-//  - chiếu hết = thắng, hết nước đi mà không bị chiếu (pat) = hoà;
-//  - bắt Tốt qua đường, nhập thành đúng luật (Vua không bị chiếu, không đi qua / vào ô bị tấn công);
-//  - hoà: không đủ quân để chiếu hết, luật 50 nước, lặp lại thế cờ 3 lần.
-//  - Online: Tốt tới hàng cuối tự động phong Hậu.
-// Bàn cờ: board[row][col] = màu ('w'/'b') + loại quân ('p','r','n','b','q','k'), ô trống "__";
-// hàng 0 là phía Đen, hàng 7 là phía Trắng.
-
 const EMPTY = '__';
 const INITIAL_BOARD = [
   ['br', 'bn', 'bb', 'bq', 'bk', 'bb', 'bn', 'br'],
@@ -25,7 +16,6 @@ const QUEEN_DIRS = ROOK_DIRS.concat(BISHOP_DIRS);
 const KNIGHT_JUMPS = [[2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [1, -2], [-1, 2], [-1, -2]];
 const FILES = 'abcdefgh';
 const RANKS = '87654321';
-/** Luật 50 nước: 100 nửa nước không ăn quân và không đi Tốt thì hoà */
 const FIFTY_MOVE_HALFMOVES = 100;
 
 const opposite = (color) => (color === 'w' ? 'b' : 'w');
@@ -41,20 +31,19 @@ class ChessEngine {
     this.loadPosition(INITIAL_BOARD, 'w', { wk: false, bk: false, wr1: false, wr2: false, br1: false, br2: false });
   }
 
-  /** Nạp một thế cờ bất kỳ (dùng cho test) */
   loadPosition(board, turn, moved, enPassant = null) {
     this.board = copyBoard(board);
     this.turn = turn;
     this.moved = { ...moved };
-    this.enPassant = enPassant; // ô mà Tốt vừa đi 2 ô đã bước qua: [r, c] hoặc null
+    this.enPassant = enPassant;
     this.halfmoveClock = 0;
     this.positionCounts = new Map();
     this.moveHistory = [];
-    this.uciMoves = []; // nước đi dạng "e2e4" / "a7a8q" để lưu lại và xem lại ván
+    this.uciMoves = [];
     this.whiteLost = [];
     this.blackLost = [];
     this.gameOver = null;
-    this.pendingPromotion = null; // { r, c } khi Tốt vừa tới hàng cuối, chờ promote()
+    this.pendingPromotion = null;
     this.promotionColor = null;
     this.snapshots = [];
     this.recordPosition();
@@ -73,11 +62,6 @@ class ChessEngine {
     return p[0] === color && p[1] === type;
   }
 
-  // ------------------------------------------------------------------
-  //  Ô bị tấn công / chiếu
-  // ------------------------------------------------------------------
-
-  /** Ô (r,c) có đang bị quân màu [by] tấn công không */
   isSquareAttacked(r, c, by) {
     const pawnRow = by === 'w' ? r + 1 : r - 1;
     if (this.isPiece(pawnRow, c - 1, by, 'p') || this.isPiece(pawnRow, c + 1, by, 'p')) return true;
@@ -88,7 +72,6 @@ class ChessEngine {
     return false;
   }
 
-  /** Quân đầu tiên gặp theo hướng (dr,dc) có phải [slider] hoặc Hậu màu [by] không */
   rayHits(r, c, dr, dc, by, slider) {
     let row = r + dr, col = c + dc;
     while (this.inBounds(row, col)) {
@@ -110,11 +93,6 @@ class ChessEngine {
     return k !== null && this.isSquareAttacked(k[0], k[1], opposite(color));
   }
 
-  // ------------------------------------------------------------------
-  //  Sinh nước đi
-  // ------------------------------------------------------------------
-
-  /** Đúng cách đi của quân nhưng chưa kiểm tra Vua bị chiếu, chưa có nhập thành */
   pseudoMoves(piece, r, c) {
     const moves = [];
     if (!piece || piece.length < 2 || piece === EMPTY || !this.inBounds(r, c)) return moves;
@@ -168,7 +146,6 @@ class ChessEngine {
     return moves;
   }
 
-  /** Thử đi (fr,fc)->(tr,tc) rồi xem Vua màu [color] có bị chiếu không, sau đó trả bàn cờ về như cũ */
   leavesKingInCheck(fr, fc, tr, tc, color, kingSq) {
     const board = this.board;
     const piece = board[fr][fc];
@@ -176,7 +153,7 @@ class ChessEngine {
     let kr, kc;
     if (piece[1] === 'k') { kr = tr; kc = tc; }
     else if (kingSq) { [kr, kc] = kingSq; }
-    else return false; // không có Vua -> không thể bị chiếu
+    else return false;
 
     const epCapture = piece[1] === 'p' && fc !== tc && target === EMPTY;
     let epPawn = null;
@@ -192,7 +169,6 @@ class ChessEngine {
     return attacked;
   }
 
-  /** Điều kiện nhập thành của bên có Vua ở hàng [row] (7 = Trắng, 0 = Đen); side: 'kingside' | 'queenside' */
   canCastle(row, side) {
     let color;
     if (row === 7) color = 'w';
@@ -222,7 +198,7 @@ class ChessEngine {
     const moves = [];
     for (const [tr, tc] of this.pseudoMoves(piece, r, c)) {
       const target = this.board[tr][tc];
-      if (target !== EMPTY && target[1] === 'k') continue; // Vua không bao giờ bị ăn
+      if (target !== EMPTY && target[1] === 'k') continue;
       if (!this.leavesKingInCheck(r, c, tr, tc, color, kingSq)) moves.push([tr, tc]);
     }
     if (piece[1] === 'k' && c === 4) {
@@ -232,14 +208,12 @@ class ChessEngine {
     return moves;
   }
 
-  /** Các ô quân [piece] ở (r,c) đi tới được (đã loại nước để Vua bị chiếu) – dạng [[r, c], ...] */
   getMoves(piece, r, c) {
     if (this.gameOver || this.pendingPromotion) return [];
     if (!piece || piece.length < 2 || piece === EMPTY || !this.inBounds(r, c)) return [];
     return this.legalMoves(piece, r, c, this.kingSquare(piece[0]));
   }
 
-  /** Mọi nước hợp lệ của bên [color]: [{ from: [r,c], to: [r,c] }] */
   allMovesFor(color = this.turn) {
     const res = [];
     const king = this.kingSquare(color);
@@ -254,7 +228,6 @@ class ChessEngine {
     return res;
   }
 
-  /** Bên [color] còn nước đi hợp lệ nào không (nhập thành chỉ hợp lệ khi Vua còn nước khác nên không cần xét) */
   hasLegalMove(color) {
     const king = this.kingSquare(color);
     for (let r = 0; r < 8; r++) {
@@ -271,22 +244,17 @@ class ChessEngine {
     return false;
   }
 
-  // ------------------------------------------------------------------
-  //  Thực hiện nước đi
-  // ------------------------------------------------------------------
-
-  /** Cập nhật bàn cờ, quyền nhập thành, ô bắt qua đường; trả về quân bị ăn (EMPTY nếu không có) */
   applyMoveCore(fr, fc, tr, tc) {
     const board = this.board;
     const piece = board[fr][fc];
     let captured = board[tr][tc];
     const color = piece[0], type = piece[1];
 
-    if (type === 'p' && fc !== tc && captured === EMPTY) { // bắt Tốt qua đường
+    if (type === 'p' && fc !== tc && captured === EMPTY) {
       captured = board[fr][tc];
       board[fr][tc] = EMPTY;
     }
-    if (type === 'k' && Math.abs(tc - fc) === 2) { // nhập thành: dời Xe
+    if (type === 'k' && Math.abs(tc - fc) === 2) {
       if (tc === 6) { board[tr][5] = board[tr][7]; board[tr][7] = EMPTY; }
       else { board[tr][3] = board[tr][0]; board[tr][0] = EMPTY; }
     }
@@ -295,7 +263,6 @@ class ChessEngine {
 
     const m = this.moved;
     if (type === 'k') { if (color === 'w') m.wk = true; else m.bk = true; }
-    // Xe rời ô gốc, hoặc bị ăn ngay tại ô gốc -> mất quyền nhập thành phía đó
     if ((fr === 7 && fc === 0) || (tr === 7 && tc === 0)) m.wr1 = true;
     if ((fr === 7 && fc === 7) || (tr === 7 && tc === 7)) m.wr2 = true;
     if ((fr === 0 && fc === 0) || (tr === 0 && tc === 0)) m.br1 = true;
@@ -329,7 +296,6 @@ class ChessEngine {
     this.halfmoveClock = (piece[1] === 'p' || captured !== EMPTY) ? 0 : this.halfmoveClock + 1;
     this.turn = opposite(mover);
 
-    // Tốt tới hàng cuối: chờ người chơi chọn quân (promote()) rồi mới xét chiếu / chiếu hết
     if (ChessEngine.isPromotionMove(piece, toRow)) {
       this.moveHistory.push({ notation, color: mover });
       this.pendingPromotion = { r: toRow, c: toCol };
@@ -342,7 +308,6 @@ class ChessEngine {
     return { valid: true, captured, promotion: false, promotionPos: null, castle, gameOver: this.gameOver, notation };
   }
 
-  /** Chọn quân phong cấp: 'q' | 'r' | 'b' | 'n'. Trả về false nếu không có Tốt nào đang chờ. */
   promote(newPiece) {
     const pos = this.pendingPromotion;
     if (!pos || typeof newPiece !== 'string' || !'qrbn'.includes(newPiece) || newPiece.length !== 1) return false;
@@ -357,7 +322,6 @@ class ChessEngine {
     return true;
   }
 
-  /** Sau nước đi ([turn] đã là bên tiếp theo): xét chiếu hết / pat / hoà; trả về "+", "#" hoặc "" */
   finishMove(mover) {
     const occurrences = this.recordPosition();
     const inCheck = this.isKingUnderAttack(this.turn);
@@ -379,11 +343,6 @@ class ChessEngine {
     return inCheck ? '+' : '';
   }
 
-  // ------------------------------------------------------------------
-  //  Luật hoà
-  // ------------------------------------------------------------------
-
-  /** Không bên nào đủ quân chiếu hết: K-K, K+Mã/Tượng-K, hoặc chỉ còn Tượng cùng màu ô */
   insufficientMaterial() {
     let minors = 0, onlyBishops = true, bishopSquareColor = -1, sameBishopColor = true;
     for (let r = 0; r < 8; r++) {
@@ -419,7 +378,6 @@ class ChessEngine {
     return false;
   }
 
-  /** Khoá nhận dạng thế cờ: quân + bên đi + quyền nhập thành + ô bắt qua đường (nếu thật sự bắt được) */
   positionKey() {
     const m = this.moved;
     let key = this.board.map(row => row.join('')).join('') + this.turn;
@@ -429,7 +387,6 @@ class ChessEngine {
     return key;
   }
 
-  /** Ghi nhận thế cờ hiện tại, trả về số lần nó đã xuất hiện */
   recordPosition() {
     const key = this.positionKey();
     const n = (this.positionCounts.get(key) || 0) + 1;
@@ -437,9 +394,6 @@ class ChessEngine {
     return n;
   }
 
-  // ------------------------------------------------------------------
-  //  Dùng cho test (perft): đi quân không ghi lịch sử, có hoàn tác
-  // ------------------------------------------------------------------
   pushSnapshot() {
     this.snapshots.push({ board: copyBoard(this.board), moved: { ...this.moved }, turn: this.turn, enPassant: this.enPassant });
   }
@@ -457,11 +411,6 @@ class ChessEngine {
     this.turn = opposite(this.turn);
   }
 
-  // ------------------------------------------------------------------
-  //  Ký hiệu nước đi
-  // ------------------------------------------------------------------
-
-  /** Ký hiệu có phân biệt khi hai quân cùng loại cùng tới được một ô: "Nbd7", "exd6", "O-O"... */
   notationFor(fr, fc, tr, tc, piece) {
     const type = piece[1];
     if (type === 'k' && Math.abs(tc - fc) === 2) return tc === 6 ? 'O-O' : 'O-O-O';

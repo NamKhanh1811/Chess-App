@@ -9,7 +9,6 @@ import com.nnk.chessena.ui.screens.profile.ProfileViewModel;
 
 import org.junit.Test;
 
-/** Kiểm tra form sửa hồ sơ phía app (giống ràng buộc của server). */
 public class ProfileValidationTest {
 
     @Test

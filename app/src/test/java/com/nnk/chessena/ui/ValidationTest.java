@@ -13,7 +13,6 @@ import org.junit.Test;
 
 import java.util.Calendar;
 
-/** Kiểm tra dữ liệu nhập ở màn Đăng ký và Đổi mật khẩu (chạy trên JVM, không cần emulator). */
 public class ValidationTest {
 
     private static Integer register(String user, String email, String pass, String confirm, String year) {

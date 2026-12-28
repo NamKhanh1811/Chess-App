@@ -3,10 +3,6 @@ package com.nnk.chessena.data.local;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/**
- * Lưu ván offline đang chơi dở (SharedPreferences) để thoát app rồi mở lại vẫn chơi tiếp được.
- * Chỉ giữ một ván: ván mới có nước đi sẽ ghi đè ván cũ.
- */
 public class SavedGameStore {
     private static final String PREFS = "saved_game";
     private static final String MODE = "mode";
@@ -19,18 +15,15 @@ public class SavedGameStore {
     private static final String FLIPPED = "flipped";
     private static final String GAME_ID = "game_id";
 
-    /** Dữ liệu một ván đã lưu. moves là chuỗi nước đi dạng UCI cách nhau bởi dấu cách ("e2e4 e7e5 a7a8q"). */
     public static final class SavedGame {
         public final String mode;
         public final String difficulty;
-        /** Màu thật của người chơi ('w' hoặc 'b'), đã chọn xong nếu lúc đầu là ngẫu nhiên. */
         public final char playerColor;
         public final int minutes;
         public final String moves;
         public final long whiteMillis;
         public final long blackMillis;
         public final boolean flipped;
-        /** Mã ngẫu nhiên của ván, để nhận ra đúng ván khi Android tạo lại màn hình */
         public final long gameId;
 
         public SavedGame(String mode, String difficulty, char playerColor, int minutes, String moves,
@@ -72,7 +65,6 @@ public class SavedGameStore {
                 .apply();
     }
 
-    /** Trả về ván đã lưu, hoặc null nếu không có / dữ liệu hỏng. */
     public SavedGame load() {
         String mode = prefs.getString(MODE, null);
         String moves = prefs.getString(MOVES, null);

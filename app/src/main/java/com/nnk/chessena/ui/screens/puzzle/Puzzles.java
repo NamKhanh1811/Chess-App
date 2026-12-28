@@ -11,7 +11,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-/** Danh sách câu đố và các hàm đọc FEN / nước đi "e2e4". */
 public final class Puzzles {
 
     private Puzzles() {
@@ -66,7 +65,6 @@ public final class Puzzles {
                     "8/4N1pk/8/8/8/3R4/8/K7", 'w', Arrays.asList("d3h3"), 900)
     ));
 
-    /** Đọc phần xếp quân của FEN thành bàn cờ String[8][8]. */
     public static String[][] parseFen(String placement) {
         String[] ranks = placement.split("/");
         String[][] rows = new String[ranks.length][];
@@ -84,18 +82,15 @@ public final class Puzzles {
         return rows;
     }
 
-    /** Số ngày (theo giờ máy) tính từ 1/1/1970 – dùng cho câu đố hằng ngày. */
     public static long today() {
         long now = System.currentTimeMillis();
         return Math.floorDiv(now + java.util.TimeZone.getDefault().getOffset(now), 86_400_000L);
     }
 
-    /** Vị trí câu đố hôm nay: lần lượt đi qua cả danh sách, mỗi ngày một câu. */
     public static int dailyIndex(long day) {
-        return (int) Math.floorMod(day * 7, PUZZLES.size()); // nhân 7 (nguyên tố cùng nhau với 23) để xen kẽ độ khó
+        return (int) Math.floorMod(day * 7, PUZZLES.size());
     }
 
-    /** "e2e4" -> Move(e2, e4) */
     public static Move parseUci(String m) {
         return new Move(square(m.charAt(0), m.charAt(1)), square(m.charAt(2), m.charAt(3)));
     }

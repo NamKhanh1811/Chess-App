@@ -18,7 +18,6 @@ import com.nnk.chessena.ui.navigation.BaseActivity;
 import com.nnk.chessena.ui.theme.AppColors;
 import com.nnk.chessena.ui.theme.BoardColors;
 
-/** Màn hình giải một câu đố */
 public class PuzzleActivity extends BaseActivity {
 
     public static final String EXTRA_INDEX = "index";

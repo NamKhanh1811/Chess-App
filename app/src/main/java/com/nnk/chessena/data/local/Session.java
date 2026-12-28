@@ -2,7 +2,6 @@ package com.nnk.chessena.data.local;
 
 import java.util.Objects;
 
-/** Phiên đăng nhập: JWT + tên người dùng (null khi chưa đăng nhập). */
 public final class Session {
     public final String token;
     public final String username;

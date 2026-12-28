@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Các ràng buộc @Valid của form đăng ký (giống kiểm tra phía app trong AuthViewModel). */
 class RegisterRequestValidationTest {
 
     private static ValidatorFactory factory;

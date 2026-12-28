@@ -6,19 +6,12 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 
-/**
- * Chống dò mật khẩu: một tên đăng nhập (trên cùng một địa chỉ IP) sai mật khẩu
- * {@link #MAX_FAILURES} lần liên tiếp thì bị khoá {@link #LOCK_MILLIS} ms.
- * Lưu trong bộ nhớ (server chỉ chạy một instance) nên khởi động lại server là xoá hết.
- */
 @Service
 public class LoginAttemptService {
 
     static final int MAX_FAILURES = 5;
     static final long LOCK_MILLIS = 5 * 60_000L;
-    /** Không đăng nhập sai thêm trong khoảng này thì đếm lại từ đầu */
     static final long WINDOW_MILLIS = 15 * 60_000L;
-    /** Giới hạn số khoá đang theo dõi để không ai làm đầy bộ nhớ bằng tên đăng nhập ngẫu nhiên */
     private static final int MAX_ENTRIES = 10_000;
 
     private static final class Attempts {
@@ -42,7 +35,6 @@ public class LoginAttemptService {
         return (username == null ? "" : username.trim().toLowerCase()) + "|" + (ip == null ? "" : ip);
     }
 
-    /** Số giây còn bị khoá, 0 nếu được phép thử đăng nhập. */
     public long secondsLocked(String username, String ip) {
         Attempts a = attempts.get(key(username, ip));
         if (a == null) return 0;
@@ -62,7 +54,7 @@ public class LoginAttemptService {
             a.lastFailure = now;
             if (a.failures >= MAX_FAILURES) {
                 a.lockedUntil = now + LOCK_MILLIS;
-                a.failures = 0; // hết khoá thì được thử thêm MAX_FAILURES lần nữa
+                a.failures = 0;
             }
         }
     }

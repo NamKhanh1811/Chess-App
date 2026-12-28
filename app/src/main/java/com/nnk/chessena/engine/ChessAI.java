@@ -4,9 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * AI: negamax + alpha-beta, đánh giá = giá trị quân + bảng vị trí (PST) + độ cơ động.
- */
 public final class ChessAI {
 
     private ChessAI() {
@@ -14,18 +11,12 @@ public final class ChessAI {
 
     private static final int INF = 999_999;
     private static final int MATE_SCORE = 100_000;
-    /** Nhiễu ngẫu nhiên cộng vào điểm ở gốc (±4) để AI không đi lặp lại y hệt */
     private static final int NOISE_RANGE = 8;
-    /**
-     * Thời gian suy nghĩ tối đa cho lượt tìm ở độ sâu đầy đủ (mức Chuyên gia / Kiện tướng).
-     * Máy yếu không kịp thì dùng kết quả của độ sâu thấp hơn một bậc đã tìm xong trước đó.
-     */
     public static final long DEFAULT_TIME_LIMIT_MS = 3000;
 
-    /** Ném ra khi hết giờ để thoát nhanh khỏi đệ quy */
     private static final class TimeUp extends RuntimeException {
         TimeUp() {
-            super(null, null, false, false); // không cần stack trace
+            super(null, null, false, false);
         }
     }
 
@@ -97,7 +88,6 @@ public final class ChessAI {
         }
     }
 
-    /** Port evaluateBoard(): điểm dương có lợi cho Trắng. */
     public static int evaluateBoard(ChessEngine engine) {
         String[][] board = engine.getBoard();
         int score = 0;
@@ -107,7 +97,7 @@ public final class ChessAI {
             for (int c = 0; c < 8; c++) {
                 String p = board[r][c];
                 char color = p.charAt(0);
-                if (color == '_') continue; // ô trống
+                if (color == '_') continue;
                 char piece = p.charAt(1);
                 int v = pieceValue(piece) + pstValue(piece, r, c, color);
                 if (color == 'w') score += v; else score -= v;
@@ -122,7 +112,6 @@ public final class ChessAI {
     private static final class Candidate {
         final Square from;
         final Square to;
-        /** Điểm sắp xếp: ăn quân giá trị cao bằng quân giá trị thấp được thử trước (MVV-LVA) */
         final int order;
 
         Candidate(Square from, Square to, int order) {
@@ -132,10 +121,6 @@ public final class ChessAI {
         }
     }
 
-    /**
-     * Mọi nước đi hợp lệ của bên đang tới lượt. Nước ăn quân xếp trước, ăn quân càng giá trị bằng
-     * quân càng rẻ càng lên đầu (MVV-LVA), phong cấp cũng được ưu tiên – để alpha-beta cắt tỉa sớm.
-     */
     private static List<Candidate> generate(ChessEngine engine) {
         String[][] board = engine.getBoard();
         List<Move> legal = engine.allMovesFor(engine.getTurn());
@@ -147,29 +132,23 @@ public final class ChessAI {
             if (!target.equals(ChessEngine.EMPTY)) {
                 order = 10 * pieceValue(target.charAt(1)) - pieceValue(mover) + 100_000;
             } else if (mover == 'p' && m.from.c != m.to.c) {
-                order = 10 * pieceValue('p') - pieceValue('p') + 100_000; // bắt Tốt qua đường
+                order = 10 * pieceValue('p') - pieceValue('p') + 100_000;
             }
-            if (mover == 'p' && (m.to.r == 0 || m.to.r == 7)) order += 9 * pieceValue('q'); // phong cấp
+            if (mover == 'p' && (m.to.r == 0 || m.to.r == 7)) order += 9 * pieceValue('q');
             moves.add(new Candidate(m.from, m.to, order));
         }
-        moves.sort((a, b) -> Integer.compare(b.order, a.order)); // sort ổn định
+        moves.sort((a, b) -> Integer.compare(b.order, a.order));
         return moves;
     }
 
-    /** Điểm khi bên đang tới lượt không còn nước đi: bị chiếu hết = thua (càng sớm càng tệ), pat = hoà. */
     private static int noMovesScore(ChessEngine engine, int depth) {
         return engine.isKingUnderAttack(engine.getTurn()) ? -(MATE_SCORE + depth) : 0;
     }
 
-    /**
-     * Port negamax(): trả về điểm theo góc nhìn bên đang tới lượt.
-     * @param deadline mốc System.nanoTime() phải dừng, 0 = không giới hạn
-     */
     private static int negamax(ChessEngine engine, int depth, int alphaIn, int beta, long deadline) {
         if (deadline != 0 && System.nanoTime() > deadline) throw new TimeUp();
         int sign = engine.getTurn() == 'w' ? 1 : -1;
         if (depth == 0) {
-            // ở lá vẫn nhận ra chiếu hết / pat để AI mức thấp cũng không bỏ lỡ chiếu hết 1 nước
             if (!engine.hasLegalMoveFast()) return noMovesScore(engine, 0);
             return evaluateBoard(engine) * sign;
         }
@@ -183,7 +162,6 @@ public final class ChessAI {
         int alpha = alphaIn;
         int value = Integer.MIN_VALUE + 1;
         for (int i = 0; i < n; i++) {
-            // chọn nước có điểm sắp xếp cao nhất trong phần còn lại (nếu cắt tỉa sớm thì khỏi phải sắp xếp hết)
             int bi = i;
             for (int j = i + 1; j < n; j++) if (moves[j] > moves[bi]) bi = j;
             int packed = moves[bi];
@@ -196,7 +174,7 @@ public final class ChessAI {
             if (score > alpha) alpha = score;
             if (alpha >= beta) {
                 if (board[code >> 3 & 7][code & 7].equals(ChessEngine.EMPTY) && !isEnPassant(board, code)) {
-                    engine.storeKiller(depth, code); // nước yên lặng gây cắt tỉa: thử sớm ở các nhánh anh em
+                    engine.storeKiller(depth, code);
                 }
                 break;
             }
@@ -204,12 +182,10 @@ public final class ChessAI {
         return value;
     }
 
-    /** Nước [code] (đọc trên bàn cờ trước khi đi) có phải bắt Tốt qua đường không. */
     private static boolean isEnPassant(String[][] board, int code) {
         return board[code >> 9][(code >> 6) & 7].charAt(1) == 'p' && ((code >> 6) & 7) != (code & 7);
     }
 
-    /** Gắn điểm sắp xếp (MVV-LVA, phong cấp) vào các bit cao của mỗi nước: số lớn hơn = thử trước. */
     private static void scoreMoves(String[][] board, int[] moves, int n, int killer0, int killer1) {
         for (int i = 0; i < n; i++) {
             int code = moves[i];
@@ -223,11 +199,11 @@ public final class ChessAI {
             if (!target.equals(ChessEngine.EMPTY)) {
                 order = 10 * pieceValue(target.charAt(1)) - pieceValue(mover) + 100_000;
             } else if (mover == 'p' && fc != tc) {
-                order = 10 * pieceValue('p') - pieceValue('p') + 100_000; // bắt Tốt qua đường
+                order = 10 * pieceValue('p') - pieceValue('p') + 100_000;
             }
-            if (mover == 'p' && (tr == 0 || tr == 7)) order += 9 * pieceValue('q'); // phong cấp
-            if (order == 0 && (code == killer0 || code == killer1)) order = 90_000; // killer: sau nước ăn quân
-            if (order < 0) order = 0; // phòng số âm khi Vua ăn quân
+            if (mover == 'p' && (tr == 0 || tr == 7)) order += 9 * pieceValue('q');
+            if (order == 0 && (code == killer0 || code == killer1)) order = 90_000;
+            if (order < 0) order = 0;
             moves[i] = (order << 12) | code;
         }
     }
@@ -240,14 +216,6 @@ public final class ChessAI {
         return findBestMove(source, difficulty, random, DEFAULT_TIME_LIMIT_MS);
     }
 
-    /**
-     * Port makeAIMove(): thử mọi nước hợp lệ của bên đang tới lượt, chọn nước có điểm cao nhất
-     * (cộng thêm nhiễu ngẫu nhiên ±4 để AI không đi lặp lại).
-     * Mức sâu (≥ 4): tìm trước ở độ sâu thấp hơn một bậc, rồi tìm ở độ sâu đầy đủ trong
-     * [timeLimitMs]; hết giờ thì dùng kết quả bậc thấp hơn. Nước tốt nhất của bậc trước được
-     * thử đầu tiên nên alpha-beta cắt tỉa nhiều hơn, bù lại phần tìm thêm.
-     * Chạy trên bản sao của engine nên an toàn khi gọi từ luồng nền.
-     */
     public static Move findBestMove(ChessEngine source, Difficulty difficulty, Random random, long timeLimitMs) {
         ChessEngine engine = source.copyForSearch();
         List<Candidate> all = generate(engine);
@@ -255,7 +223,6 @@ public final class ChessAI {
         if (difficulty.depth < 4) return searchRoot(engine, all, difficulty.depth, random, 0);
 
         Move shallow = searchRoot(engine, all, difficulty.depth - 1, random, 0);
-        // đưa nước tốt nhất vừa tìm được lên đầu danh sách
         for (int i = 0; i < all.size(); i++) {
             Candidate c = all.get(i);
             if (c.from.equals(shallow.from) && c.to.equals(shallow.to)) {
@@ -267,25 +234,22 @@ public final class ChessAI {
         try {
             return searchRoot(engine, all, difficulty.depth, random, deadline);
         } catch (TimeUp e) {
-            return shallow; // engine là bản sao nên bỏ luôn, không cần dọn trạng thái dở dang
+            return shallow;
         }
     }
 
     private static Move searchRoot(ChessEngine engine, List<Candidate> all, int depth, Random random, long deadline) {
         double bestScore = Double.NEGATIVE_INFINITY;
-        int bestRaw = -INF; // điểm thật cao nhất đã thấy (chưa cộng nhiễu)
+        int bestRaw = -INF;
         Candidate best = all.get(random.nextInt(all.size()));
         for (Candidate cand : all) {
             engine.pushSnapshot();
             engine.applyMoveSilent(cand.from.r, cand.from.c, cand.to.r, cand.to.c);
-            // Nhiễu tối đa ±4 nên nước kém nước tốt nhất hơn 8 điểm không thể được chọn:
-            // chỉ cần biết "nó tệ hơn ngưỡng" chứ không cần điểm chính xác → cắt tỉa ngay ở gốc.
             int alpha = bestRaw == -INF ? -INF : bestRaw - NOISE_RANGE;
             int score = -negamax(engine, depth - 1, -INF, -alpha, deadline);
             engine.popSnapshot();
             if (score <= alpha) continue;
             bestRaw = Math.max(bestRaw, score);
-            // nhiễu chỉ áp dụng cho thế cờ thường; điểm chiếu hết giữ nguyên để luôn chọn nước chiếu hết nhanh nhất
             boolean mateScore = Math.abs(score) >= MATE_SCORE / 2;
             double adjusted = mateScore ? score : score + (random.nextDouble() * NOISE_RANGE - NOISE_RANGE / 2.0);
             if (adjusted > bestScore) {
@@ -296,11 +260,6 @@ public final class ChessAI {
         return new Move(best.from, best.to);
     }
 
-    // ------------------------------------------------------------------
-    //  Phân tích ván (dùng cho màn Xem lại)
-    // ------------------------------------------------------------------
-
-    /** Điểm của nước đã đi so với nước tốt nhất, theo góc nhìn bên đi nước đó. */
     public static final class MoveScore {
         public final Move best;
         public final int bestScore;
@@ -313,16 +272,10 @@ public final class ChessAI {
         }
     }
 
-    /** Ngưỡng coi là điểm chiếu hết (để phần phân tích nhận ra "bỏ lỡ / để bị chiếu hết") */
     public static boolean isMateScore(int score) {
         return Math.abs(score) >= MATE_SCORE / 2;
     }
 
-    /**
-     * Chấm nước [played] trong thế cờ [source] ở độ sâu [depth] (không nhiễu ngẫu nhiên).
-     * Chấm nước đã đi trước rồi dùng điểm đó làm ngưỡng alpha-beta cho các nước còn lại,
-     * nên chỉ những nước tốt hơn mới phải tính chính xác.
-     */
     public static MoveScore scoreMove(ChessEngine source, Move played, char promotion, int depth) {
         ChessEngine e = source.copyForSearch();
         char promo = promotion != 0 ? promotion : 'q';

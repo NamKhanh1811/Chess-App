@@ -8,7 +8,6 @@ import com.nnk.chessena.engine.Square;
 import java.util.Collections;
 import java.util.List;
 
-/** Trạng thái màn hình chơi cờ offline mà GameViewModel phát ra cho GameActivity. */
 public class GameUiState {
     public String[][] board = new String[0][];
     public char turn = 'w';

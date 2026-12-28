@@ -28,15 +28,12 @@ import com.nnk.chessena.ui.theme.AppColors;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Chọn cấu hình ván đấu (đấu máy, 2 người hoặc trực tuyến) trước khi vào bàn cờ. */
 public class PlaySetupActivity extends BaseActivity {
 
     public static final String EXTRA_MODE = "mode";
-    /** Giá trị EXTRA_MODE cho chơi trực tuyến (không phải một GameMode) */
     public static final String MODE_ONLINE = "ONLINE";
 
     private static final int[] MINUTES = {1, 3, 5, 10, 30, 0};
-        /** Trực tuyến: server chỉ nhận 3 / 5 / 10 phút */
     private static final int[] ONLINE_MINUTES = {3, 5, 10};
     
     private GameMode mode;
@@ -128,7 +125,6 @@ public class PlaySetupActivity extends BaseActivity {
         outState.putBoolean("friend", friendMode);
     }
 
-    /** Chọn đối thủ: ghép ngẫu nhiên hoặc thách đấu bạn bè theo tên đăng nhập */
     private void setupOnline() {
         findViewById(R.id.section_online).setVisibility(View.VISIBLE);
         String me = myUsername();
@@ -169,7 +165,6 @@ public class PlaySetupActivity extends BaseActivity {
         return name != null ? name : "";
     }
 
-    /** Lỗi khi nhập tên bạn bè, null nếu hợp lệ */
     static String friendError(String friend, String me) {
         if (friend == null || friend.trim().isEmpty()) return "required";
         if (friend.trim().equalsIgnoreCase(me)) return "self";

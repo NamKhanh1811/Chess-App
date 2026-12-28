@@ -106,7 +106,6 @@ public class PuzzleViewModel extends AndroidViewModel {
         Move expected = Puzzles.parseUci(p.solution.get(step));
         boolean lastStep = step == p.solution.size() - 1;
         boolean ok = expected.equals(new Move(from, to))
-                // nước cuối: nước chiếu hết khác với đáp án cũng được tính là đúng
                 || (lastStep && isCheckmate(p, step, new Move(from, to)));
         if (!ok) {
             PuzzleUiState s = current().copy();
@@ -130,7 +129,6 @@ public class PuzzleViewModel extends AndroidViewModel {
             state.setValue(s);
             return;
         }
-        // Nước đáp trả tự động của đối phương
         PuzzleUiState busy = current().copy();
         busy.busy = true;
         state.setValue(busy);
@@ -144,7 +142,6 @@ public class PuzzleViewModel extends AndroidViewModel {
         }, 500);
     }
 
-    /** Đi lại các nước đáp án [0, step) rồi đi thử [move]: có chiếu hết bên kia không */
     private static boolean isCheckmate(Puzzle p, int step, Move move) {
         ChessEngine test = new ChessEngine();
         test.loadPosition(Puzzles.parseFen(p.fen), p.sideToMove);

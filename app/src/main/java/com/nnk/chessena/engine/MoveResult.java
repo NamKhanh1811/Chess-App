@@ -1,6 +1,5 @@
 package com.nnk.chessena.engine;
 
-/** Kết quả của ChessEngine.movePiece(). */
 public final class MoveResult {
     public static final MoveResult INVALID = new MoveResult(false, null, null, null, null, null);
 
@@ -8,7 +7,6 @@ public final class MoveResult {
     public final String captured;
     public final String notation;
     public final CastleSide castle;
-    /** != null khi tốt đi tới hàng cuối và đang chờ người chơi chọn quân phong cấp */
     public final Square promotionPos;
     public final GameOver gameOver;
 
