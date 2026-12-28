@@ -18,8 +18,6 @@ Retrofit (Spring Boot :8080), Socket.IO client (Node :3001), SharedPreferences.
 - Chữ hiển thị trên giao diện viết bằng tiếng Việt.
 - Không sửa module của thành viên khác nếu không được yêu cầu.
 
-## Phân công
-- A: engine/, ui/screens/play, ChessBoardView
-- B: data/socket, ui/screens/online
-- C: data/remote, auth, profile, ranking
-- D: puzzle, learn, settings, home
+## Phân công (nhóm 2 người)
+- Thành viên 1 (chơi offline): engine/, ui/screens/play, ChessBoardView, puzzle, learn, settings, home
+- Thành viên 2 (online và server): data/socket, data/remote, ui/screens/online, auth, profile, ranking, server/

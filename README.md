@@ -159,14 +159,12 @@ chessena.socketUrl=https://chessena-socket.onrender.com
   - Chặn đi quân của đối thủ, không ghép người mới vào phòng đã kết thúc.
 - AI chạy trên luồng nền (`ExecutorService`) với bản sao engine để không làm đứng giao diện.
 
-## Gợi ý chia module (nhóm 4 người)
+## Phân công (nhóm 2 người)
 
-| Thành viên | Module app | Việc tiếp theo nên làm |
-|---|---|---|
-| A | `engine/`, `ui/screens/play/`, `ChessBoardView` | Mở sách khai cuộc, phân tích sâu hơn ở chế độ nền |
-| B | `data/socket/`, `ui/screens/online/` | Thông báo khi có người thách đấu, xem người khác đấu |
-| C | `data/remote/`, `auth/`, `profile/`, `ranking/` | Ảnh đại diện, quên mật khẩu qua email |
-| D | `puzzle/`, `learn/`, `settings/`, `home/` | Nạp câu đố từ server, danh sách bạn bè |
+| Thành viên | Phần phụ trách | Code | Việc tiếp theo nên làm |
+|---|---|---|---|
+| 1 – Chơi offline | Luật cờ, máy chơi, bàn cờ, câu đố, học cờ, cài đặt, trang chủ | `engine/`, `ui/screens/play/`, `ChessBoardView`, `puzzle/`, `learn/`, `settings/`, `home/` | Mở sách khai cuộc, phân tích sâu hơn ở chế độ nền, nạp câu đố từ server |
+| 2 – Online và server | Chơi online, tài khoản, hồ sơ, xếp hạng, hai server | `data/socket/`, `data/remote/`, `ui/screens/online/`, `auth/`, `profile/`, `ranking/`, `server/` | Thông báo khi có người thách đấu, ảnh đại diện, quên mật khẩu qua email, danh sách bạn bè |
 
 ## Kiểm thử
 
